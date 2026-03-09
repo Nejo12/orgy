@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-inter: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-bebas: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  }
+
+  * {
+    @apply border-concrete-200;
+  }
+
+  body {
+    @apply bg-street-black text-street-white antialiased;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  /* Custom scrollbar for street aesthetic */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-street-black;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-street-red rounded;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-red-600;
+  }
+
+  /* Diagonal slash effect utility */
+  .diagonal-slash {
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+  }
+
+  /* Text effects */
+  .text-glitch {
+    position: relative;
+    animation: glitch 0.3s infinite;
+  }
+
+  /* CTA button base style */
+  .btn-primary {
+    @apply bg-street-red text-street-white font-bold uppercase tracking-wider px-8 py-4 transition-all duration-300 hover:bg-red-600 hover:scale-105 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply border-2 border-street-white text-street-white font-bold uppercase tracking-wider px-8 py-4 transition-all duration-300 hover:bg-street-white hover:text-street-black;
+  }
+
+  /* Product card hover effect */
+  .product-card {
+    @apply transition-all duration-300 hover:scale-105 hover:shadow-2xl;
+  }
+}
+
+@layer utilities {
+  .text-shadow-strong {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  }
+
+  .bg-graffiti-texture {
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.05' /%3E%3C/svg%3E");
+  }
+}
+
+/* Google Fonts import - Bebas Neue and Inter */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap');
