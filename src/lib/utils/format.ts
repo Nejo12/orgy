@@ -27,11 +27,13 @@ export function formatDate(
 ): string {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
 
-  const options: Intl.DateTimeFormatOptions = {
+  const presets: Record<'short' | 'medium' | 'long', Intl.DateTimeFormatOptions> = {
     short: { day: '2-digit', month: '2-digit', year: 'numeric' },
     medium: { day: 'numeric', month: 'long', year: 'numeric' },
     long: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
-  }[format];
+  };
+
+  const options = presets[format];
 
   return new Intl.DateTimeFormat('de-AT', options).format(dateObj);
 }
