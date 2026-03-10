@@ -18,15 +18,10 @@ export const passwordSchema = z
 // Austrian phone number validation
 export const phoneSchema = z
   .string()
-  .regex(
-    /^(\+43|0043|0)[1-9]\d{1,12}$/,
-    "Ungültige österreichische Telefonnummer"
-  );
+  .regex(/^(\+43|0043|0)[1-9]\d{1,12}$/, "Ungültige österreichische Telefonnummer");
 
 // Postal code validation (Austrian)
-export const postalCodeSchema = z
-  .string()
-  .regex(/^\d{4}$/, "Postleitzahl muss 4 Ziffern haben");
+export const postalCodeSchema = z.string().regex(/^\d{4}$/, "Postleitzahl muss 4 Ziffern haben");
 
 // Newsletter signup schema
 export const newsletterSchema = z.object({

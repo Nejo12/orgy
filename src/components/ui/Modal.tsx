@@ -41,7 +41,7 @@ export default function Modal({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-street-black/90 backdrop-blur-sm" />
+          <div className="bg-street-black/90 fixed inset-0 backdrop-blur-sm" />
         </TransitionChild>
 
         <div className="fixed inset-0 overflow-y-auto">
@@ -57,17 +57,17 @@ export default function Modal({
             >
               <DialogPanel
                 className={cn(
-                  "w-full transform overflow-hidden bg-concrete-900 border-2 border-street-red",
+                  "bg-concrete-900 border-street-red w-full transform overflow-hidden border-2",
                   "p-6 text-left align-middle shadow-2xl transition-all",
                   sizes[size]
                 )}
               >
                 {/* Header */}
-                <div className="flex items-center justify-between mb-4">
+                <div className="mb-4 flex items-center justify-between">
                   {title && (
                     <DialogTitle
                       as="h3"
-                      className="text-2xl font-bebas font-bold text-street-white uppercase tracking-wider"
+                      className="font-bebas text-street-white text-2xl font-bold tracking-wider uppercase"
                     >
                       {title}
                     </DialogTitle>
@@ -75,7 +75,7 @@ export default function Modal({
                   {showCloseButton && (
                     <button
                       type="button"
-                      className="text-concrete-400 hover:text-street-red transition-colors ml-auto"
+                      className="text-concrete-400 hover:text-street-red ml-auto transition-colors"
                       onClick={onClose}
                     >
                       <X size={24} />
@@ -84,9 +84,7 @@ export default function Modal({
                 </div>
 
                 {/* Content */}
-                <div className="text-street-white">
-                  {children}
-                </div>
+                <div className="text-street-white">{children}</div>
               </DialogPanel>
             </TransitionChild>
           </div>

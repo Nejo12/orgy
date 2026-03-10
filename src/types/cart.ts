@@ -2,7 +2,7 @@
  * Shopping cart related TypeScript types
  */
 
-import type { Product, ProductVariant } from './product';
+import type { Product, ProductVariant } from "./product";
 
 export interface CartItem {
   id: string; // Unique cart item ID
@@ -26,7 +26,7 @@ export interface Cart {
   discount: number;
   total: number;
   itemCount: number;
-  currency: 'EUR';
+  currency: "EUR";
 }
 
 export interface CartState extends Cart {
@@ -41,7 +41,7 @@ export interface CartState extends Cart {
 
 export interface DiscountCode {
   code: string;
-  type: 'percentage' | 'fixed';
+  type: "percentage" | "fixed";
   value: number;
   minOrderValue?: number;
   expiresAt?: string;
@@ -60,11 +60,11 @@ export interface ShippingMethod {
 
 // Cart validation errors
 export type CartError =
-  | 'item_out_of_stock'
-  | 'insufficient_stock'
-  | 'invalid_discount_code'
-  | 'minimum_order_not_met'
-  | 'item_not_found';
+  | "item_out_of_stock"
+  | "insufficient_stock"
+  | "invalid_discount_code"
+  | "minimum_order_not_met"
+  | "item_not_found";
 
 export interface CartValidationResult {
   valid: boolean;

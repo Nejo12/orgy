@@ -2,8 +2,8 @@
  * Order related TypeScript types
  */
 
-import type { CartItem } from './cart';
-import type { AddressFormData } from '@/lib/utils/validation';
+import type { CartItem } from "./cart";
+import type { AddressFormData } from "@/lib/utils/validation";
 
 export interface Order {
   id: string;
@@ -20,7 +20,7 @@ export interface Order {
   tax: number;
   discount: number;
   total: number;
-  currency: 'EUR';
+  currency: "EUR";
 
   // Addresses
   shippingAddress: Address;
@@ -76,19 +76,19 @@ export interface Address {
 }
 
 export type OrderStatus =
-  | 'pending'       // Order created, awaiting payment
-  | 'processing'    // Payment received, preparing order
-  | 'shipped'       // Order shipped
-  | 'delivered'     // Order delivered
-  | 'cancelled'     // Order cancelled
-  | 'refunded';     // Order refunded
+  | "pending" // Order created, awaiting payment
+  | "processing" // Payment received, preparing order
+  | "shipped" // Order shipped
+  | "delivered" // Order delivered
+  | "cancelled" // Order cancelled
+  | "refunded"; // Order refunded
 
 export type PaymentStatus =
-  | 'pending'       // Awaiting payment
-  | 'paid'          // Payment successful
-  | 'failed'        // Payment failed
-  | 'refunded'      // Payment refunded
-  | 'partially_refunded'; // Partial refund
+  | "pending" // Awaiting payment
+  | "paid" // Payment successful
+  | "failed" // Payment failed
+  | "refunded" // Payment refunded
+  | "partially_refunded"; // Partial refund
 
 // Order summary for display
 export interface OrderSummary {

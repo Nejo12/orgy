@@ -8,10 +8,10 @@
  * @param locale - Locale string (default: 'de-AT')
  * @returns Formatted price string (e.g., "€29,99")
  */
-export function formatPrice(price: number, locale: string = 'de-AT'): string {
+export function formatPrice(price: number, locale: string = "de-AT"): string {
   return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: 'EUR',
+    style: "currency",
+    currency: "EUR",
   }).format(price);
 }
 
@@ -23,19 +23,19 @@ export function formatPrice(price: number, locale: string = 'de-AT'): string {
  */
 export function formatDate(
   date: Date | string,
-  format: 'short' | 'medium' | 'long' = 'medium'
+  format: "short" | "medium" | "long" = "medium"
 ): string {
-  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  const dateObj = typeof date === "string" ? new Date(date) : date;
 
-  const presets: Record<'short' | 'medium' | 'long', Intl.DateTimeFormatOptions> = {
-    short: { day: '2-digit', month: '2-digit', year: 'numeric' },
-    medium: { day: 'numeric', month: 'long', year: 'numeric' },
-    long: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+  const presets: Record<"short" | "medium" | "long", Intl.DateTimeFormatOptions> = {
+    short: { day: "2-digit", month: "2-digit", year: "numeric" },
+    medium: { day: "numeric", month: "long", year: "numeric" },
+    long: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
   };
 
   const options = presets[format];
 
-  return new Intl.DateTimeFormat('de-AT', options).format(dateObj);
+  return new Intl.DateTimeFormat("de-AT", options).format(dateObj);
 }
 
 /**
@@ -48,15 +48,15 @@ export function slugify(text: string): string {
     .toString()
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, '-')        // Replace spaces with -
-    .replace(/ä/g, 'ae')         // Replace umlauts
-    .replace(/ö/g, 'oe')
-    .replace(/ü/g, 'ue')
-    .replace(/ß/g, 'ss')
-    .replace(/[^\w\-]+/g, '')    // Remove all non-word chars
-    .replace(/\-\-+/g, '-')      // Replace multiple - with single -
-    .replace(/^-+/, '')          // Trim - from start of text
-    .replace(/-+$/, '');         // Trim - from end of text
+    .replace(/\s+/g, "-") // Replace spaces with -
+    .replace(/ä/g, "ae") // Replace umlauts
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .replace(/[^\w\-]+/g, "") // Remove all non-word chars
+    .replace(/\-\-+/g, "-") // Replace multiple - with single -
+    .replace(/^-+/, "") // Trim - from start of text
+    .replace(/-+$/, ""); // Trim - from end of text
 }
 
 /**
@@ -67,7 +67,7 @@ export function slugify(text: string): string {
  */
 export function truncate(text: string, length: number = 100): string {
   if (text.length <= length) return text;
-  return text.substring(0, length).trim() + '...';
+  return text.substring(0, length).trim() + "...";
 }
 
 /**
@@ -76,13 +76,13 @@ export function truncate(text: string, length: number = 100): string {
  * @returns Formatted size string (e.g., "1.5 MB")
  */
 export function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '0 Bytes';
+  if (bytes === 0) return "0 Bytes";
 
   const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const sizes = ["Bytes", "KB", "MB", "GB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
 }
 
 /**
@@ -96,6 +96,6 @@ export function capitalize(text: string): string {
  * Generate excerpt from HTML content
  */
 export function generateExcerpt(html: string, maxLength: number = 160): string {
-  const text = html.replace(/<[^>]*>/g, ''); // Strip HTML tags
+  const text = html.replace(/<[^>]*>/g, ""); // Strip HTML tags
   return truncate(text, maxLength);
 }

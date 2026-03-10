@@ -2,7 +2,7 @@
  * User and authentication related TypeScript types
  */
 
-import type { Address } from './order';
+import type { Address } from "./order";
 
 export interface User {
   id: string;

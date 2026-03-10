@@ -24,31 +24,30 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-concrete-900 border-t border-concrete-800 mt-auto">
+    <footer className="bg-concrete-900 border-concrete-800 mt-auto border-t">
       {/* Newsletter Section */}
       <div className="bg-street-red py-12">
         <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto text-center">
-            <h3 className="font-bebas text-4xl text-street-white mb-4 uppercase">
-              Stay Connected
-            </h3>
+          <div className="mx-auto max-w-2xl text-center">
+            <h3 className="font-bebas text-street-white mb-4 text-4xl uppercase">Stay Connected</h3>
             <p className="text-street-white/90 mb-6">
-              Melde dich für unseren Newsletter an und erhalte 10% Rabatt auf deine erste Bestellung!
+              Melde dich für unseren Newsletter an und erhalte 10% Rabatt auf deine erste
+              Bestellung!
             </p>
-            <form className="flex gap-2 max-w-md mx-auto">
+            <form className="mx-auto flex max-w-md gap-2">
               <input
                 type="email"
                 placeholder="Deine E-Mail-Adresse"
-                className="flex-1 px-4 py-3 bg-white text-street-black focus:outline-none"
+                className="text-street-black flex-1 bg-white px-4 py-3 focus:outline-none"
               />
               <button
                 type="submit"
-                className="px-6 py-3 bg-street-black text-street-white font-bold uppercase hover:bg-street-yellow hover:text-street-black transition-colors"
+                className="bg-street-black text-street-white hover:bg-street-yellow hover:text-street-black px-6 py-3 font-bold uppercase transition-colors"
               >
                 Anmelden
               </button>
             </form>
-            <p className="text-xs text-street-white/70 mt-3">
+            <p className="text-street-white/70 mt-3 text-xs">
               Mit der Anmeldung stimmst du unserer Datenschutzerklärung zu.
             </p>
           </div>
@@ -57,12 +56,13 @@ export default function Footer() {
 
       {/* Main Footer Content */}
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
           <div>
-            <h2 className="font-bebas text-3xl text-street-red mb-4">STREETSHOP.AT</h2>
-            <p className="text-concrete-400 text-sm mb-4">
-              Official Streetwear Shop von King Orgasmus. Authentische Street Culture aus Österreich.
+            <h2 className="font-bebas text-street-red mb-4 text-3xl">STREETSHOP.AT</h2>
+            <p className="text-concrete-400 mb-4 text-sm">
+              Official Streetwear Shop von King Orgasmus. Authentische Street Culture aus
+              Österreich.
             </p>
             <div className="flex gap-4">
               <a
@@ -100,7 +100,7 @@ export default function Footer() {
 
           {/* Shop Links */}
           <div>
-            <h3 className="font-bebas text-xl text-street-white mb-4 uppercase">Shop</h3>
+            <h3 className="font-bebas text-street-white mb-4 text-xl uppercase">Shop</h3>
             <ul className="space-y-2">
               {footerLinks.shop.map((link) => (
                 <li key={link.name}>
@@ -117,7 +117,7 @@ export default function Footer() {
 
           {/* Help Links */}
           <div>
-            <h3 className="font-bebas text-xl text-street-white mb-4 uppercase">Hilfe</h3>
+            <h3 className="font-bebas text-street-white mb-4 text-xl uppercase">Hilfe</h3>
             <ul className="space-y-2">
               {footerLinks.hilfe.map((link) => (
                 <li key={link.name}>
@@ -134,7 +134,7 @@ export default function Footer() {
 
           {/* Legal Links */}
           <div>
-            <h3 className="font-bebas text-xl text-street-white mb-4 uppercase">Rechtliches</h3>
+            <h3 className="font-bebas text-street-white mb-4 text-xl uppercase">Rechtliches</h3>
             <ul className="space-y-2">
               {footerLinks.rechtliches.map((link) => (
                 <li key={link.name}>
@@ -152,15 +152,13 @@ export default function Footer() {
       </div>
 
       {/* Copyright Bar */}
-      <div className="border-t border-concrete-800 py-6">
+      <div className="border-concrete-800 border-t py-6">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <p className="text-concrete-500 text-sm">
               © {new Date().getFullYear()} Streetshop.at. Alle Rechte vorbehalten.
             </p>
-            <p className="text-concrete-500 text-sm">
-              Powered by Next.js | Designed with 🔥
-            </p>
+            <p className="text-concrete-500 text-sm">Powered by Next.js | Designed with 🔥</p>
           </div>
         </div>
       </div>

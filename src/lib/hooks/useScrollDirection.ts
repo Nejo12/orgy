@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
-type ScrollDirection = 'up' | 'down' | null;
+type ScrollDirection = "up" | "down" | null;
 
 /**
  * Hook to detect scroll direction
@@ -24,7 +24,7 @@ export function useScrollDirection(threshold: number = 10): ScrollDirection {
         return;
       }
 
-      setScrollDirection(scrollY > lastScrollY ? 'down' : 'up');
+      setScrollDirection(scrollY > lastScrollY ? "down" : "up");
       lastScrollY = scrollY > 0 ? scrollY : 0;
       ticking = false;
     };
@@ -36,9 +36,9 @@ export function useScrollDirection(threshold: number = 10): ScrollDirection {
       }
     };
 
-    window.addEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll);
 
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, [threshold]);
 
   return scrollDirection;

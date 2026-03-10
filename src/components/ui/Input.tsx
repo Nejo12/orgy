@@ -11,15 +11,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label className="block text-sm font-semibold text-concrete-300 mb-2 uppercase tracking-wide">
+          <label className="text-concrete-300 mb-2 block text-sm font-semibold tracking-wide uppercase">
             {label}
           </label>
         )}
         <input
           type={type}
           className={cn(
-            "w-full px-4 py-3 bg-concrete-900 border-2 border-concrete-700 text-street-white",
-            "focus:outline-none focus:border-street-red transition-colors duration-200",
+            "bg-concrete-900 border-concrete-700 text-street-white w-full border-2 px-4 py-3",
+            "focus:border-street-red transition-colors duration-200 focus:outline-none",
             "placeholder:text-concrete-500",
             error && "border-red-500 focus:border-red-500",
             className
@@ -27,9 +27,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           {...props}
         />
-        {error && (
-          <p className="mt-1 text-sm text-red-500">{error}</p>
-        )}
+        {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
       </div>
     );
   }

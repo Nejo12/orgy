@@ -1,7 +1,7 @@
 import { createClient } from "@sanity/client";
 import imageUrlBuilder from "@sanity/image-url";
 
-type SanityImageSource = Parameters<ReturnType<typeof imageUrlBuilder>['image']>[0];
+type SanityImageSource = Parameters<ReturnType<typeof imageUrlBuilder>["image"]>[0];
 
 // Sanity client configuration
 export const client = createClient({
