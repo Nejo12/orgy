@@ -5,7 +5,7 @@
 export interface Product {
   id: string;
   name: string;
-  slug: string;
+  slug: { current: string } | string; // Sanity returns {current: string}, but we can normalize to string
   description: string;
   shortDescription?: string;
   price: number;
@@ -14,7 +14,7 @@ export interface Product {
   category: Category;
   variants: ProductVariant[];
   featured: boolean;
-  status: 'active' | 'draft' | 'soldout';
+  status: "active" | "draft" | "soldout";
   tags?: string[];
   seo?: SEO;
   createdAt: string;
@@ -58,12 +58,12 @@ export interface SEO {
 
 // Filter and sort options
 export type ProductSortOption =
-  | 'newest'
-  | 'price-asc'
-  | 'price-desc'
-  | 'name-asc'
-  | 'name-desc'
-  | 'bestseller';
+  | "newest"
+  | "price-asc"
+  | "price-desc"
+  | "name-asc"
+  | "name-desc"
+  | "bestseller";
 
 export interface ProductFilters {
   category?: string;
@@ -87,7 +87,7 @@ export interface ProductListingParams {
 // Product card props (for components)
 export interface ProductCardProps {
   product: Product;
-  variant?: 'default' | 'compact' | 'featured';
+  variant?: "default" | "compact" | "featured";
   showQuickView?: boolean;
   onAddToCart?: (productId: string, variantId: string) => void;
   onToggleWishlist?: (productId: string) => void;

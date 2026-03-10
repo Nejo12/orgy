@@ -39,8 +39,10 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
     onAddToCart?.(product.id);
   };
 
+  const slugValue = typeof product.slug === 'string' ? product.slug : product.slug.current;
+
   return (
-    <Link href={`/produkte/${product.slug.current}`}>
+    <Link href={`/produkte/${slugValue}`}>
       <motion.div
         whileHover={{ scale: 1.03 }}
         transition={{ duration: 0.2 }}
