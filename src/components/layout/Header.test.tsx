@@ -22,14 +22,15 @@ const mockProduct: Product = {
 describe("Header cart badge", () => {
   beforeEach(() => {
     useCartStore.getState().clearCart();
+    useCartStore.getState().closeCart();
     localStorage.clear();
   });
 
   it("hides cart badge when cart is empty", () => {
     render(<Header />);
 
-    const cartLink = screen.getByRole("link", { name: "Warenkorb" });
-    expect(within(cartLink).queryByText(/\d+/)).not.toBeInTheDocument();
+    const cartButton = screen.getByRole("button", { name: "Warenkorb öffnen" });
+    expect(within(cartButton).queryByText(/\d+/)).not.toBeInTheDocument();
   });
 
   it("shows cart badge when items are in cart", () => {
@@ -39,8 +40,10 @@ describe("Header cart badge", () => {
 
     render(<Header />);
 
-    const cartLink = screen.getByRole("link", { name: /Warenkorb, 2 Artikel/i });
-    expect(within(cartLink).getByText("2")).toBeInTheDocument();
+    const cartButton = screen.getByRole("button", {
+      name: /Warenkorb öffnen, 2 Artikel im Warenkorb/i,
+    });
+    expect(within(cartButton).getByText("2")).toBeInTheDocument();
   });
 
   it("updates the badge when cart changes after render", () => {
@@ -50,7 +53,19 @@ describe("Header cart badge", () => {
       useCartStore.getState().addItem(mockProduct, undefined, 1);
     });
 
-    const cartLink = screen.getByRole("link", { name: /Warenkorb, 1 Artikel/i });
-    expect(within(cartLink).getByText("1")).toBeInTheDocument();
+    const cartButton = screen.getByRole("button", {
+      name: /Warenkorb öffnen, 1 Artikel im Warenkorb/i,
+    });
+    expect(within(cartButton).getByText("1")).toBeInTheDocument();
+  });
+
+  it("opens the cart drawer when cart icon is clicked", () => {
+    render(<Header />);
+
+    act(() => {
+      screen.getByRole("button", { name: "Warenkorb öffnen" }).click();
+    });
+
+    expect(screen.getByRole("dialog", { name: "Warenkorb" })).toBeInTheDocument();
   });
 });

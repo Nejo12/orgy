@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ShoppingCart, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
-import { Button } from "@/components/ui";
+import { AddToCartButton } from "@/components/cart";
 import { useState } from "react";
 
 interface ProductCardProps {
@@ -32,11 +32,6 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
     e.preventDefault();
     setIsWishlisted(!isWishlisted);
     onToggleWishlist?.(product.id);
-  };
-
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.preventDefault();
-    onAddToCart?.(product.id);
   };
 
   const slugValue = typeof product.slug === "string" ? product.slug : product.slug.current;
@@ -113,10 +108,12 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
               whileHover={{ opacity: 1, y: 0 }}
               className="absolute right-0 bottom-0 left-0 p-4 opacity-0 transition-opacity group-hover:opacity-100"
             >
-              <Button variant="primary" size="sm" className="w-full" onClick={handleAddToCart}>
-                <ShoppingCart size={16} className="mr-2" />
-                In den Warenkorb
-              </Button>
+              <AddToCartButton
+                product={product}
+                size="sm"
+                className="w-full"
+                onAdded={() => onAddToCart?.(product.id)}
+              />
             </motion.div>
           )}
         </div>

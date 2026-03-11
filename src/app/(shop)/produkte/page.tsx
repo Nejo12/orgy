@@ -24,7 +24,7 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
   const queryParams: Record<string, unknown> = {};
 
   // Build filter conditions
-  const conditions: string[] = ['_type == "product"', 'status == "active"'];
+  const conditions: string[] = ['_type == "product"', 'coalesce(status, "active") == "active"'];
 
   if (filters?.category) {
     conditions.push("category->slug.current == $category");

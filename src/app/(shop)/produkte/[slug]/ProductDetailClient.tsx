@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { VariantSelector, QuantitySelector } from "@/components/product";
+import { AddToCartButton } from "@/components/cart";
 import { Button } from "@/components/ui";
-import { ProductVariant } from "@/types";
+import { Product, ProductVariant } from "@/types";
 
 interface ProductDetailClientProps {
+  product: Product;
   variants: ProductVariant[];
   totalStock: number;
   isOutOfStock: boolean;
 }
 
 export default function ProductDetailClient({
+  product,
   variants,
   totalStock,
   isOutOfStock,
@@ -20,15 +23,7 @@ export default function ProductDetailClient({
     variants.find((v) => v.stock > 0)
   );
   const [quantity, setQuantity] = useState(1);
-
-  const handleAddToCart = () => {
-    if (!selectedVariant) return;
-    console.log("Add to cart:", {
-      variant: selectedVariant,
-      quantity,
-    });
-    // TODO: Implement cart functionality
-  };
+  const requiresVariantSelection = variants.length > 0;
 
   return (
     <>
@@ -58,15 +53,14 @@ export default function ProductDetailClient({
 
       {/* Add to Cart Button */}
       <div className="mb-8 flex gap-4">
-        <Button
-          variant="primary"
+        <AddToCartButton
+          product={product}
+          variant={selectedVariant}
+          quantity={quantity}
+          isOutOfStock={isOutOfStock || (requiresVariantSelection && !selectedVariant)}
           size="lg"
           className="flex-1"
-          disabled={isOutOfStock || !selectedVariant}
-          onClick={handleAddToCart}
-        >
-          {isOutOfStock ? "Ausverkauft" : "In den Warenkorb"}
-        </Button>
+        />
         <Button variant="secondary" size="lg" className="aspect-square w-14 p-0">
           <span className="text-xl">♡</span>
         </Button>

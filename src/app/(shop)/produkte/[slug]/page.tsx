@@ -165,6 +165,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             {/* Variant Selector, Quantity, and Add to Cart */}
             <ProductDetailClient
+              product={product}
               variants={product.variants ?? []}
               totalStock={totalStock}
               isOutOfStock={isOutOfStock}

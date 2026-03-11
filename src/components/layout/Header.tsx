@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, Menu, X, Search, User } from "lucide-react";
+import { Menu, X, Search, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useCartStore, selectCartItemCount } from "@/store/cartStore";
+import { CartDrawer, CartIcon } from "@/components/cart";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const cartItemCount = useCartStore(selectCartItemCount);
 
   const navigation = [
     { name: "Shop", href: "/produkte" },
@@ -79,19 +78,7 @@ export default function Header() {
             </Link>
 
             {/* Cart */}
-            <Link
-              href="/warenkorb"
-              className="text-street-white hover:text-street-red relative transition-colors"
-              aria-label={`Warenkorb${cartItemCount > 0 ? `, ${cartItemCount} Artikel` : ""}`}
-            >
-              <ShoppingCart size={22} />
-              {/* Cart Count Badge */}
-              {cartItemCount > 0 && (
-                <span className="bg-street-red absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold text-white">
-                  {cartItemCount}
-                </span>
-              )}
-            </Link>
+            <CartIcon />
           </div>
         </div>
 
@@ -150,6 +137,7 @@ export default function Header() {
           </motion.div>
         )}
       </AnimatePresence>
+      <CartDrawer />
     </header>
   );
 }

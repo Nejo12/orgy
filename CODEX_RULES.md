@@ -269,3 +269,13 @@ A bad Phase 3 implementation is:
 If code exists that belongs to a later commit scope,
 do not delete or modify it unless required for the current commit.
 Review and integrate it during the correct commit phase.
+
+UI components must not contain cart business logic.
+Cart state changes must go through the cart store.
+
+Styling Principles
+
+1. UI must remain functional without final design polish.
+2. Structural layout styling is allowed during component commits.
+3. Visual polish, micro-interactions, and design refinement must be deferred to the final UI phase.
+4. No redesign of existing layout during feature commits.
