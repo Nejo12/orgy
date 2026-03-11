@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { ProductGrid, ProductFilters, ProductSortWrapper } from "@/components/product";
 import { CATEGORIES } from "@/lib/constants";
-import { client } from "@/lib/sanity/client";
+import { authenticatedClient } from "@/lib/sanity/client";
 import { Product, ProductListingParams } from "@/types";
 
 interface ProductsPageProps {
@@ -127,7 +127,7 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
     "tags": coalesce(tags, [])
   }`;
 
-  const products = await client.fetch<Product[]>(query, queryParams);
+  const products = await authenticatedClient.fetch<Product[]>(query, queryParams);
   return products;
 }
 

@@ -2,7 +2,7 @@ import { groq } from "next-sanity";
 
 // Get all products
 export const productsQuery = groq`
-  *[_type == "product" && status == "active"] | order(_createdAt desc) {
+  *[_type == "product" && coalesce(status, "active") == "active"] | order(_createdAt desc) {
     "id": _id,
     name,
     "slug": slug.current,
@@ -70,7 +70,7 @@ export const productQuery = groq`
 
 // Get products by category
 export const productsByCategoryQuery = groq`
-  *[_type == "product" && status == "active" && category->slug.current == $category] | order(_createdAt desc) {
+  *[_type == "product" && coalesce(status, "active") == "active" && category->slug.current == $category] | order(_createdAt desc) {
     "id": _id,
     name,
     "slug": slug.current,
@@ -102,7 +102,7 @@ export const productsByCategoryQuery = groq`
 
 // Get featured products
 export const featuredProductsQuery = groq`
-  *[_type == "product" && status == "active" && featured == true] | order(_createdAt desc) [0...8] {
+  *[_type == "product" && coalesce(status, "active") == "active" && featured == true] | order(_createdAt desc) [0...8] {
     "id": _id,
     name,
     "slug": slug.current,
@@ -234,7 +234,7 @@ export const settingsQuery = groq`
 
 // Search products
 export const searchProductsQuery = groq`
-  *[_type == "product" && status == "active" && (
+  *[_type == "product" && coalesce(status, "active") == "active" && (
     name match $searchTerm ||
     shortDescription match $searchTerm ||
     $searchTerm in coalesce(tags, [])
@@ -259,7 +259,7 @@ export const searchProductsQuery = groq`
 
 // Get related products (same category, exclude current product)
 export const relatedProductsQuery = groq`
-  *[_type == "product" && status == "active" && category._ref == $categoryId && _id != $productId] | order(_createdAt desc) [0...4] {
+  *[_type == "product" && coalesce(status, "active") == "active" && category._ref == $categoryId && _id != $productId] | order(_createdAt desc) [0...4] {
     "id": _id,
     name,
     "slug": slug.current,
