@@ -66,6 +66,11 @@ describe("extractRawProductData", () => {
       "https://streetshop.at/wp-content/uploads/alpha-2.jpg",
       "https://streetshop.at/wp-content/uploads/alpha-3.jpg",
     ]);
+    expect(product.images).toEqual([
+      "https://streetshop.at/wp-content/uploads/alpha-1.jpg",
+      "https://streetshop.at/wp-content/uploads/alpha-2.jpg",
+      "https://streetshop.at/wp-content/uploads/alpha-3.jpg",
+    ]);
     expect(product.categoryBreadcrumbs).toEqual(["Bekleidung", "Home"]);
     expect(product.brand).toBe("KO Music");
     expect(product.manufacturer).toBe("KO Music");
@@ -106,5 +111,43 @@ describe("extractRawProductData", () => {
     expect(product.categoryBreadcrumbs).toEqual(["Home", "Musik"]);
     expect(product.sku).toBe("F-123");
     expect(product.availabilityText).toBe("Verfügbar");
+    expect(product.images).toBeUndefined();
+  });
+
+  it("extracts Shopware product gallery images from data-img attributes and itemprop image tags", () => {
+    const html = `
+      <html>
+        <head>
+          <meta property="og:image" content="https://streetshop.at/media/image/11/22/33/product-original.jpg" />
+          <meta itemprop="image" content="https://streetshop.at/media/image/bc/24/8b/streetshop-logo.png" />
+          <meta itemprop="image" content="https://streetshop.at/media/image/44/55/66/product-alt.jpg" />
+        </head>
+        <body>
+          <div class="product--image-container image-slider product--image-zoom" data-image-gallery="true">
+            <span class="image--element"
+              data-img-original="https://streetshop.at/media/image/11/22/33/product-original.jpg"
+              data-img-large="https://streetshop.at/media/image/aa/bb/cc/product-large.jpg">
+              <img srcset="https://streetshop.at/media/image/dd/ee/ff/product-600.jpg, https://streetshop.at/media/image/dd/ee/ff/product-600@2x.jpg 2x" itemprop="image" />
+            </span>
+            <span class="image--element"
+              data-img-original="https://streetshop.at/media/image/44/55/66/product-alt.jpg"
+              data-img-large="https://streetshop.at/media/image/77/88/99/product-alt-large.jpg">
+            </span>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const product = extractRawProductData(html, "https://streetshop.at/produkt/sample-product/");
+
+    expect(product.images).toEqual([
+      "https://streetshop.at/media/image/11/22/33/product-original.jpg",
+      "https://streetshop.at/media/image/44/55/66/product-alt.jpg",
+      "https://streetshop.at/media/image/77/88/99/product-alt-large.jpg",
+      "https://streetshop.at/media/image/aa/bb/cc/product-large.jpg",
+      "https://streetshop.at/media/image/dd/ee/ff/product-600.jpg",
+    ]);
+    expect(product.imageUrls).toEqual(product.images);
+    expect(product.images).not.toContain("https://streetshop.at/media/image/bc/24/8b/streetshop-logo.png");
   });
 });

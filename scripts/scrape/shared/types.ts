@@ -86,6 +86,7 @@ export interface RawProductData {
   compareAtPriceText?: string;
   descriptionText?: string;
   descriptionHtml?: string;
+  images?: string[];
   imageUrls?: string[];
   categoryBreadcrumbs?: string[];
   manufacturer?: string;

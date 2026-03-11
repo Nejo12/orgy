@@ -33,7 +33,11 @@ const BREADCRUMB_BLOCK_REGEX =
   /<(nav|div)\b[^>]*class=["'][^"']*breadcrumb[^"']*["'][^>]*>([\s\S]*?)<\/\1>/i;
 const OPTION_VALUE_REGEX = /<option\b[^>]*>([\s\S]*?)<\/option>/gi;
 const SELECT_BLOCK_REGEX = /<select\b([^>]*)>([\s\S]*?)<\/select>/gi;
-const IMG_SRC_REGEX = /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi;
+const DATA_IMG_ORIGINAL_REGEX = /\bdata-img-original\s*=\s*["']([^"']+)["']/gi;
+const DATA_IMG_LARGE_REGEX = /\bdata-img-large\s*=\s*["']([^"']+)["']/gi;
+const IMG_ITEMPROP_IMAGE_TAG_REGEX = /<img\b[^>]*itemprop\s*=\s*["']image["'][^>]*>/gi;
+const WORDPRESS_IMG_SRC_REGEX = /<img\b[^>]*\b(?:src|data-src)\s*=\s*["']([^"']*\/wp-content\/[^"']+)["'][^>]*>/gi;
+const SRCSET_URL_REGEX = /^\s*([^,\s]+)/;
 const SKU_LABEL_REGEX =
   /(?:sku|artikelnummer)\s*:?\s*<\/[^>]+>\s*<[^>]+>([^<]+)<\/[^>]+>/i;
 const SKU_TEXT_REGEX = /(?:\bsku\b|artikelnummer)\s*:?\s*([a-z0-9._-]+)/i;
@@ -268,41 +272,122 @@ function extractDescription(html: string, productNode?: JsonLdNode): {
   };
 }
 
+function parseTagAttributes(tag: string): Map<string, string> {
+  const attrs = new Map<string, string>();
+  ATTR_REGEX.lastIndex = 0;
+  let attrMatch: RegExpExecArray | null;
+  while ((attrMatch = ATTR_REGEX.exec(tag)) !== null) {
+    attrs.set(attrMatch[1].toLowerCase(), attrMatch[3]);
+  }
+  return attrs;
+}
+
+function srcFromSrcset(srcsetValue: string | undefined): string | undefined {
+  if (!srcsetValue) {
+    return undefined;
+  }
+
+  const first = srcsetValue.split(",")[0];
+  if (!first) {
+    return undefined;
+  }
+
+  const srcsetMatch = first.match(SRCSET_URL_REGEX);
+  return srcsetMatch?.[1];
+}
+
+function addImageCandidate(collected: Set<string>, sourceUrl: string, candidate: string | undefined): void {
+  if (!candidate) {
+    return;
+  }
+
+  const absolute = toAbsoluteUrl(sourceUrl, candidate);
+  if (!/^https?:\/\//i.test(absolute)) {
+    return;
+  }
+
+  if (/streetshop-logo/i.test(absolute)) {
+    return;
+  }
+
+  collected.add(absolute);
+}
+
+function extractMetaItempropImageContents(html: string): string[] {
+  const urls: string[] = [];
+  META_TAG_REGEX.lastIndex = 0;
+  let tagMatch: RegExpExecArray | null;
+
+  while ((tagMatch = META_TAG_REGEX.exec(html)) !== null) {
+    const attrs = parseTagAttributes(tagMatch[0]);
+    if (attrs.get("itemprop") !== "image") {
+      continue;
+    }
+
+    const content = attrs.get("content");
+    if (content && content.trim().length > 0) {
+      urls.push(content.trim());
+    }
+  }
+
+  return urls;
+}
+
 function extractImageUrls(html: string, sourceUrl: string, productNode?: JsonLdNode): string[] {
   const collected = new Set<string>();
 
   const jsonLdImages = productNode?.image;
   if (typeof jsonLdImages === "string") {
-    collected.add(toAbsoluteUrl(sourceUrl, jsonLdImages));
+    addImageCandidate(collected, sourceUrl, jsonLdImages);
   }
 
   if (Array.isArray(jsonLdImages)) {
     for (const image of jsonLdImages) {
       if (typeof image === "string") {
-        collected.add(toAbsoluteUrl(sourceUrl, image));
+        addImageCandidate(collected, sourceUrl, image);
       } else {
         const imageObj = toRecord(image);
         const imageUrl = toStringValue(imageObj?.url);
-        if (imageUrl) {
-          collected.add(toAbsoluteUrl(sourceUrl, imageUrl));
-        }
+        addImageCandidate(collected, sourceUrl, imageUrl);
       }
     }
   }
 
-  IMG_SRC_REGEX.lastIndex = 0;
-  let imgMatch: RegExpExecArray | null;
-  while ((imgMatch = IMG_SRC_REGEX.exec(html)) !== null) {
-    const src = imgMatch[1];
-    if (!src || src.startsWith("data:")) {
-      continue;
-    }
+  const ogImage = extractMetaContent(html, "og:image", "property");
+  addImageCandidate(collected, sourceUrl, ogImage);
 
-    if (!src.includes("/wp-content/") && !src.includes("woocommerce")) {
-      continue;
-    }
+  DATA_IMG_ORIGINAL_REGEX.lastIndex = 0;
+  let originalMatch: RegExpExecArray | null;
+  while ((originalMatch = DATA_IMG_ORIGINAL_REGEX.exec(html)) !== null) {
+    addImageCandidate(collected, sourceUrl, originalMatch[1]);
+  }
 
-    collected.add(toAbsoluteUrl(sourceUrl, src));
+  DATA_IMG_LARGE_REGEX.lastIndex = 0;
+  let largeMatch: RegExpExecArray | null;
+  while ((largeMatch = DATA_IMG_LARGE_REGEX.exec(html)) !== null) {
+    addImageCandidate(collected, sourceUrl, largeMatch[1]);
+  }
+
+  for (const contentUrl of extractMetaItempropImageContents(html)) {
+    addImageCandidate(collected, sourceUrl, contentUrl);
+  }
+
+  IMG_ITEMPROP_IMAGE_TAG_REGEX.lastIndex = 0;
+  let itempropImgMatch: RegExpExecArray | null;
+  while ((itempropImgMatch = IMG_ITEMPROP_IMAGE_TAG_REGEX.exec(html)) !== null) {
+    const attrs = parseTagAttributes(itempropImgMatch[0]);
+    const directSrc = attrs.get("src");
+    const dataSrc = attrs.get("data-src");
+    const srcset = srcFromSrcset(attrs.get("srcset"));
+    addImageCandidate(collected, sourceUrl, directSrc);
+    addImageCandidate(collected, sourceUrl, dataSrc);
+    addImageCandidate(collected, sourceUrl, srcset);
+  }
+
+  WORDPRESS_IMG_SRC_REGEX.lastIndex = 0;
+  let wordpressImgMatch: RegExpExecArray | null;
+  while ((wordpressImgMatch = WORDPRESS_IMG_SRC_REGEX.exec(html)) !== null) {
+    addImageCandidate(collected, sourceUrl, wordpressImgMatch[1]);
   }
 
   return sortedUnique(Array.from(collected));
@@ -548,6 +633,7 @@ export function extractRawProductData(html: string, sourceUrl: string): RawProdu
     compareAtPriceText,
     descriptionText,
     descriptionHtml,
+    images: imageUrls.length > 0 ? imageUrls : undefined,
     imageUrls: imageUrls.length > 0 ? imageUrls : undefined,
     categoryBreadcrumbs: categoryBreadcrumbs.length > 0 ? categoryBreadcrumbs : undefined,
     manufacturer,
