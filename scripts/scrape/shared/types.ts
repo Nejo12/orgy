@@ -119,6 +119,59 @@ export interface RawProductsOutput {
 export interface TransformedSanityProduct {
   _id: string;
   _type: "product";
+  title: string;
+  slug: {
+    _type: "slug";
+    current: string;
+  };
+  price: number | null;
+  compareAtPrice: number | null;
+  currency: string;
+  description: string | null;
+  category: string;
+  subcategory: string | null;
+  manufacturer: string | null;
+  sku: string | null;
+  stockStatus: "in_stock" | "out_of_stock" | "unknown";
+  status: "active" | "soldout";
+  sourceUrl: string;
+  importSource: string;
+  scrapedAt: string | null;
+  importedAt: string | null;
+  images: Array<{
+    _key: string;
+    sourceUrl: string;
+    alt: string | null;
+  }>;
+  variants: Array<{
+    _key: string;
+    label: string | null;
+    value: string;
+  }>;
+}
+
+export interface TransformedSanityProductsOutput {
+  importSource: string;
+  products: TransformedSanityProduct[];
+  summary: {
+    total: number;
+    transformed: number;
+    skipped: number;
+  };
+  skipped: Array<{
+    sourceUrl: string;
+    reason: string;
+  }>;
+}
+
+export interface TransformedSanityProductsResult {
+  output: TransformedSanityProductsOutput;
+  ndjson: string;
+}
+
+export interface LegacySanityProduct {
+  _id: string;
+  _type: "product";
   name: string;
   slug: {
     _type: "slug";
