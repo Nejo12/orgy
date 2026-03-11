@@ -74,27 +74,45 @@ export interface ProductLinksOutput {
   links: ProductLinkOutputItem[];
 }
 
+export interface RawProductVariantOption {
+  label?: string;
+  value: string;
+}
+
+export interface RawProductData {
+  title?: string;
+  slug?: string;
+  priceText?: string;
+  compareAtPriceText?: string;
+  descriptionText?: string;
+  descriptionHtml?: string;
+  imageUrls?: string[];
+  categoryBreadcrumbs?: string[];
+  manufacturer?: string;
+  brand?: string;
+  sku?: string;
+  availabilityText?: string;
+  variants?: RawProductVariantOption[];
+}
+
 export interface RawProductPage {
   sourceUrl: string;
-  fetchedAt: string;
-  html: string;
-  product?: {
-    title?: string;
-    slug?: string;
-    descriptionHtml?: string;
-    shortDescription?: string;
-    priceText?: string;
-    compareAtPriceText?: string;
-    imageUrls?: string[];
-    categoryName?: string;
-    tags?: string[];
-    variants?: Array<{
-      size?: string;
-      color?: string;
-      sku?: string;
-      stockText?: string;
-      stock?: number;
-    }>;
+  categorySlugs: string[];
+  status: "ok" | "error";
+  fetchedAt?: string;
+  html?: string;
+  httpStatus?: number;
+  error?: string;
+  product?: RawProductData;
+}
+
+export interface RawProductsOutput {
+  sourceName: string;
+  products: RawProductPage[];
+  summary: {
+    requested: number;
+    succeeded: number;
+    failed: number;
   };
 }
 
