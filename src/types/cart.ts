@@ -5,17 +5,21 @@
 import type { Product, ProductVariant } from "./product";
 
 export interface CartItem {
-  id: string; // Unique cart item ID
   productId: string;
-  variantId: string;
+  variantId?: string;
   name: string;
   slug: string;
   price: number;
   quantity: number;
-  image: string;
-  size?: string;
-  color?: string;
-  maxStock: number; // Available stock for this variant
+  image?: {
+    url: string;
+    alt: string;
+  };
+  variant?: {
+    size?: string;
+    color?: string;
+    sku: string;
+  };
 }
 
 export interface Cart {
@@ -25,18 +29,30 @@ export interface Cart {
   tax: number;
   discount: number;
   total: number;
-  itemCount: number;
-  currency: "EUR";
 }
 
 export interface CartState extends Cart {
+  isOpen: boolean;
+  discountCode: {
+    code: string;
+    type: "percentage" | "fixed";
+    value: number;
+  } | null;
+
   // Actions
-  addItem: (product: Product, variant: ProductVariant, quantity?: number) => void;
-  removeItem: (itemId: string) => void;
-  updateQuantity: (itemId: string, quantity: number) => void;
+  calculateTotals: () => void;
+  addItem: (product: Product, variant?: ProductVariant, quantity?: number) => void;
+  removeItem: (productId: string, variantId?: string) => void;
+  updateQuantity: (productId: string, quantity: number, variantId?: string) => void;
   clearCart: () => void;
-  applyDiscountCode: (code: string) => Promise<boolean>;
+  toggleCart: () => void;
+  openCart: () => void;
+  closeCart: () => void;
+  applyDiscountCode: (code: { code: string; type: "percentage" | "fixed"; value: number }) => void;
   removeDiscountCode: () => void;
+  getItemCount: () => number;
+  isInCart: (productId: string, variantId?: string) => boolean;
+  getCartItem: (productId: string, variantId?: string) => CartItem | undefined;
 }
 
 export interface DiscountCode {

@@ -3,15 +3,20 @@
  */
 
 export interface Product {
-  id: string;
+  _id: string;
+  _type: string;
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  id: string; // For backward compatibility
   name: string;
-  slug: string | { current: string };
+  slug: string | { current: string; _type: 'slug' };
   description?: string;
   shortDescription?: string;
   price: number;
   compareAtPrice?: number; // Original price for discounts
   images: ProductImage[];
-  category?: Category;
+  category?: Category | { _ref: string; _type: 'reference' };
   variants?: ProductVariant[];
   featured: boolean;
   status: "active" | "draft" | "soldout";
@@ -22,7 +27,14 @@ export interface Product {
 }
 
 export interface ProductImage {
-  url: string;
+  _key?: string;
+  _type?: 'image';
+  asset?: {
+    _ref: string;
+    _type: 'reference';
+    url?: string;
+  };
+  url?: string; // For backward compatibility
   alt?: string;
   width?: number;
   height?: number;
@@ -30,7 +42,8 @@ export interface ProductImage {
 }
 
 export interface ProductVariant {
-  id?: string;
+  _key?: string;
+  id?: string; // For backward compatibility
   sku?: string;
   size?: string;
   color?: string;
@@ -40,15 +53,19 @@ export interface ProductVariant {
 }
 
 export interface Category {
+  _id?: string;
+  _type?: 'category';
   id: string;
   name: string;
-  slug: string;
+  slug: string | { current: string; _type: 'slug' };
   description?: string;
   image?: ProductImage;
   parent?: {
-    id: string;
-    name: string;
-    slug: string;
+    _ref?: string;
+    _type?: 'reference';
+    id?: string;
+    name?: string;
+    slug?: string;
   };
   order?: number;
 }
