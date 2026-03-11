@@ -11,6 +11,7 @@ import {
   SCRAPER_DEFAULTS,
   type RawProductPage,
   type RawProductsOutput,
+  type TransformedImageCandidate,
   type TransformedSanityProduct,
   type TransformedSanityProductsOutput,
   type TransformedSanityProductsResult,
@@ -193,6 +194,14 @@ function normalizeImages(
   return [];
 }
 
+function normalizeSourceImageUrls(imageUrls?: string[] | null, legacyImageUrls?: string[] | null): string[] {
+  const combined = [...(imageUrls ?? []), ...(legacyImageUrls ?? [])]
+    .map((value) => normalizeWhitespace(value))
+    .filter((value) => value.length > 0);
+
+  return Array.from(new Set(combined)).sort((a, b) => a.localeCompare(b));
+}
+
 function truncateText(value: string | null, maxLength: number): string | undefined {
   if (!value) {
     return undefined;
@@ -280,9 +289,16 @@ function normalizeVariants(
   return deduped.length > 0 ? deduped : undefined;
 }
 
+type TransformedProductResult =
+  | {
+      product: TransformedSanityProduct;
+      imageCandidate?: TransformedImageCandidate;
+    }
+  | { skipped: { sourceUrl: string; reason: string } };
+
 function toTransformedProduct(
   record: RawProductPage
-): TransformedSanityProduct | { skipped: { sourceUrl: string; reason: string } } {
+): TransformedProductResult {
   if (record.status !== "ok" || !record.product) {
     return {
       skipped: {
@@ -315,19 +331,21 @@ function toTransformedProduct(
   const variants = normalizeVariants(record.product.variants, sku);
   const status = deriveProductStatus(cleanText(record.product.availabilityText));
   const category = deriveCategory(record);
+  const productId = deterministicId(record.sourceUrl);
+  const sourceImageUrls = normalizeSourceImageUrls(record.product.images, record.product.imageUrls);
   const tags = [cleanText(record.product.manufacturer) ?? cleanText(record.product.brand), category.subcategory]
     .filter((value): value is string => Boolean(value))
     .map((value) => value.trim());
 
-  return {
-    _id: deterministicId(record.sourceUrl),
+  const product: TransformedSanityProduct = {
+    _id: productId,
     _type: "product",
     name: productName ?? humanizeSlug(slug),
     slug: {
       _type: "slug",
       current: slug,
     },
-    images: normalizeImages(record.product.imageUrls),
+    images: normalizeImages(sourceImageUrls),
     category: {
       _type: "reference",
       _ref: deterministicCategoryId(category.slug),
@@ -340,6 +358,19 @@ function toTransformedProduct(
     ...(tags.length > 0 ? { tags: Array.from(new Set(tags)).sort((a, b) => a.localeCompare(b)) } : {}),
     featured: false,
     status,
+  };
+
+  return {
+    product,
+    ...(sourceImageUrls.length > 0
+      ? {
+          imageCandidate: {
+            productId,
+            sourceUrl: record.sourceUrl,
+            imageUrls: sourceImageUrls,
+          },
+        }
+      : {}),
   };
 }
 
@@ -381,6 +412,7 @@ export function transformRawProducts(
 
   const sortedRecords = [...input.products].sort((a, b) => a.sourceUrl.localeCompare(b.sourceUrl));
   const transformed: TransformedSanityProduct[] = [];
+  const imageCandidates: TransformedImageCandidate[] = [];
   const skipped: Array<{ sourceUrl: string; reason: string }> = [];
 
   for (const record of sortedRecords) {
@@ -390,7 +422,10 @@ export function transformRawProducts(
       continue;
     }
 
-    transformed.push(result);
+    transformed.push(result.product);
+    if (result.imageCandidate) {
+      imageCandidates.push(result.imageCandidate);
+    }
   }
 
   const products = transformed.sort((a, b) => a._id.localeCompare(b._id));
@@ -398,6 +433,7 @@ export function transformRawProducts(
   const output: TransformedSanityProductsOutput = {
     importSource,
     products,
+    imageCandidates: imageCandidates.sort((a, b) => a.productId.localeCompare(b.productId)),
     summary: {
       total: sortedRecords.length,
       transformed: products.length,

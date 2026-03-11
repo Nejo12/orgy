@@ -8,7 +8,12 @@ import { pathToFileURL } from "node:url";
 import { requestText } from "./shared/http";
 import { createLogger, toErrorMetadata } from "./shared/logger";
 import { ensureDataDirectories, normalizeWhitespace, sanitizeFileName, toAbsoluteUrl } from "./shared/normalize";
-import { DATA_DIRECTORIES, SCRAPER_DEFAULTS, type RawProductsOutput } from "./shared/types";
+import {
+  DATA_DIRECTORIES,
+  SCRAPER_DEFAULTS,
+  type RawProductsOutput,
+  type TransformedSanityProductsOutput,
+} from "./shared/types";
 
 loadDotenv({ path: ".env.local", override: false });
 
@@ -39,6 +44,8 @@ export interface UploadCandidate {
   title: string;
   imageUrls: string[];
 }
+
+type UploadInputPayload = RawProductsOutput | TransformedSanityProductsOutput;
 
 interface ProductImageProjection {
   _key?: string;
@@ -302,7 +309,44 @@ function parseRawProductsOutput(payload: unknown): RawProductsOutput {
   };
 }
 
-export function collectUploadCandidates(raw: RawProductsOutput): UploadCandidate[] {
+function parseTransformedProductsOutput(payload: unknown): TransformedSanityProductsOutput {
+  if (!payload || typeof payload !== "object") {
+    throw new Error("Invalid transformed payload: expected object");
+  }
+
+  const parsed = payload as Partial<TransformedSanityProductsOutput>;
+  if (!Array.isArray(parsed.products)) {
+    throw new Error("Invalid transformed payload: expected products array");
+  }
+
+  return {
+    importSource: typeof parsed.importSource === "string" ? parsed.importSource : SCRAPER_DEFAULTS.sourceName,
+    products: parsed.products,
+    imageCandidates: Array.isArray(parsed.imageCandidates) ? parsed.imageCandidates : [],
+    summary: {
+      total: parsed.summary?.total ?? parsed.products.length,
+      transformed: parsed.summary?.transformed ?? parsed.products.length,
+      skipped: parsed.summary?.skipped ?? 0,
+    },
+    skipped: Array.isArray(parsed.skipped) ? parsed.skipped : [],
+  };
+}
+
+function parseUploadInputPayload(payload: unknown): UploadInputPayload {
+  const parsedRecord = payload as Partial<RawProductsOutput & TransformedSanityProductsOutput> | undefined;
+  if (
+    parsedRecord &&
+    typeof parsedRecord === "object" &&
+    typeof parsedRecord.importSource === "string" &&
+    Array.isArray(parsedRecord.products)
+  ) {
+    return parseTransformedProductsOutput(payload);
+  }
+
+  return parseRawProductsOutput(payload);
+}
+
+function collectRawUploadCandidates(raw: RawProductsOutput): UploadCandidate[] {
   const candidates: UploadCandidate[] = [];
 
   for (const record of raw.products) {
@@ -316,7 +360,7 @@ export function collectUploadCandidates(raw: RawProductsOutput): UploadCandidate
     }
 
     const title = normalizeWhitespace(record.product.title || sourceUrl);
-    const imageUrls = dedupeUrls(record.product.imageUrls ?? []);
+    const imageUrls = dedupeUrls([...(record.product.images ?? []), ...(record.product.imageUrls ?? [])]);
     candidates.push({
       productId: deterministicProductId(sourceUrl),
       sourceUrl,
@@ -326,6 +370,36 @@ export function collectUploadCandidates(raw: RawProductsOutput): UploadCandidate
   }
 
   return candidates.sort((a, b) => a.productId.localeCompare(b.productId));
+}
+
+function collectTransformedUploadCandidates(
+  transformed: TransformedSanityProductsOutput
+): UploadCandidate[] {
+  const candidates = (transformed.imageCandidates ?? [])
+    .map((candidate) => {
+      const sourceUrl = candidate.sourceUrl?.trim();
+      if (!sourceUrl) {
+        return null;
+      }
+
+      return {
+        productId: candidate.productId?.trim() || deterministicProductId(sourceUrl),
+        sourceUrl,
+        title: sourceUrl,
+        imageUrls: dedupeUrls(candidate.imageUrls ?? []),
+      } satisfies UploadCandidate;
+    })
+    .filter((candidate): candidate is UploadCandidate => Boolean(candidate));
+
+  return candidates.sort((a, b) => a.productId.localeCompare(b.productId));
+}
+
+export function collectUploadCandidates(payload: UploadInputPayload): UploadCandidate[] {
+  if ("importSource" in payload) {
+    return collectTransformedUploadCandidates(payload);
+  }
+
+  return collectRawUploadCandidates(payload);
 }
 
 function normalizeExistingImages(images: ProductImageProjection[] | undefined): PatchImage[] {
@@ -497,8 +571,8 @@ export async function run(
   });
 
   const rawContent = await readFile(cli.inputPath, "utf8");
-  const rawParsed = parseRawProductsOutput(JSON.parse(rawContent) as unknown);
-  const allCandidates = collectUploadCandidates(rawParsed);
+  const parsedPayload = parseUploadInputPayload(JSON.parse(rawContent) as unknown);
+  const allCandidates = collectUploadCandidates(parsedPayload);
   const candidates = cli.limit ? allCandidates.slice(0, cli.limit) : allCandidates;
 
   const summary: UploadSummary = {

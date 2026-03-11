@@ -54,6 +54,16 @@ describe("transformRawProducts", () => {
       transformed: 1,
       skipped: 1,
     });
+    expect(result.output.imageCandidates).toEqual([
+      {
+        productId: expect.stringMatching(/^product\.[a-f0-9]{24}$/),
+        sourceUrl: "https://streetshop.at/produkt/alpha-shirt/",
+        imageUrls: [
+          "https://streetshop.at/wp-content/uploads/alpha-1.jpg",
+          "https://streetshop.at/wp-content/uploads/alpha-2.jpg",
+        ],
+      },
+    ]);
 
     expect(result.output.skipped).toEqual([
       {
@@ -126,5 +136,6 @@ describe("transformRawProducts", () => {
     expect(product.price).toBe(39.9);
     expect(product.compareAtPrice).toBeUndefined();
     expect(product.images).toEqual([]);
+    expect(result.output.imageCandidates).toEqual([]);
   });
 });

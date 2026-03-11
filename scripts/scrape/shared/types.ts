@@ -162,9 +162,16 @@ export interface TransformedSanityProduct {
   tags?: string[];
 }
 
+export interface TransformedImageCandidate {
+  productId: string;
+  sourceUrl: string;
+  imageUrls: string[];
+}
+
 export interface TransformedSanityProductsOutput {
   importSource: string;
   products: TransformedSanityProduct[];
+  imageCandidates?: TransformedImageCandidate[];
   summary: {
     total: number;
     transformed: number;

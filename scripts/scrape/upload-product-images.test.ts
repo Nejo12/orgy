@@ -5,7 +5,7 @@ import {
   extractImageUrlsFromHtml,
   mergeProductImages,
 } from "./upload-product-images";
-import type { RawProductsOutput } from "./shared/types";
+import type { RawProductsOutput, TransformedSanityProductsOutput } from "./shared/types";
 
 describe("upload-product-images helpers", () => {
   it("builds deterministic product IDs from source URLs", () => {
@@ -53,7 +53,7 @@ describe("upload-product-images helpers", () => {
           status: "ok",
           product: {
             title: "Fler - Flizzy",
-            imageUrls: [
+            images: [
               "https://streetshop.at/media/flizzy-1.jpg",
               "https://streetshop.at/media/flizzy-1.jpg",
             ],
@@ -76,6 +76,43 @@ describe("upload-product-images helpers", () => {
       title: "Fler - Flizzy",
       imageUrls: ["https://streetshop.at/media/flizzy-1.jpg"],
     });
+  });
+
+  it("collects upload candidates from transformed output imageCandidates", () => {
+    const transformed: TransformedSanityProductsOutput = {
+      importSource: "streetshop.at",
+      products: [],
+      imageCandidates: [
+        {
+          productId: "product.1234567890abcdef123456",
+          sourceUrl: "https://streetshop.at/fler-flizzy",
+          imageUrls: [
+            "https://streetshop.at/media/flizzy-2.jpg",
+            "https://streetshop.at/media/flizzy-1.jpg",
+            "https://streetshop.at/media/flizzy-1.jpg",
+          ],
+        },
+      ],
+      summary: {
+        total: 1,
+        transformed: 1,
+        skipped: 0,
+      },
+      skipped: [],
+    };
+
+    const candidates = collectUploadCandidates(transformed);
+    expect(candidates).toEqual([
+      {
+        productId: "product.1234567890abcdef123456",
+        sourceUrl: "https://streetshop.at/fler-flizzy",
+        title: "https://streetshop.at/fler-flizzy",
+        imageUrls: [
+          "https://streetshop.at/media/flizzy-2.jpg",
+          "https://streetshop.at/media/flizzy-1.jpg",
+        ],
+      },
+    ]);
   });
 
   it("merges existing and new asset refs without duplicates", () => {
