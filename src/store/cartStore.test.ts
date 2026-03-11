@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { useCartStore } from "./cartStore";
+import { useCartStore, selectCartItemCount } from "./cartStore";
 import type { Product, ProductVariant } from "@/types";
 
 // Mock product data
@@ -259,6 +259,15 @@ describe("CartStore", () => {
       const item = getCartItem(mockProduct._id, mockVariant.sku);
       expect(item).toBeDefined();
       expect(item?.quantity).toBe(3);
+    });
+
+    it("should expose selector for total item count", () => {
+      const { addItem } = useCartStore.getState();
+
+      addItem(mockProduct, mockVariant, 2);
+      addItem(mockProduct, { ...mockVariant, sku: "TEST-L", _key: "var-2" }, 1);
+
+      expect(selectCartItemCount(useCartStore.getState())).toBe(3);
     });
   });
 

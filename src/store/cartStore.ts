@@ -10,6 +10,10 @@ const calculateItemPrice = (item: CartItem): number => {
   return item.price * item.quantity;
 };
 
+const getItemCountFromItems = (items: CartItem[]): number => {
+  return items.reduce((count, item) => count + item.quantity, 0);
+};
+
 // Helper to find cart item by product and variant
 const findCartItem = (
   items: CartItem[],
@@ -17,6 +21,10 @@ const findCartItem = (
   variantId?: string
 ): CartItem | undefined => {
   return items.find((item) => item.productId === productId && item.variantId === variantId);
+};
+
+export const selectCartItemCount = (state: CartState): number => {
+  return getItemCountFromItems(state.items);
 };
 
 export const useCartStore = create<CartState>()(
@@ -182,7 +190,7 @@ export const useCartStore = create<CartState>()(
 
       // Get total item count
       getItemCount: () => {
-        return get().items.reduce((count, item) => count + item.quantity, 0);
+        return selectCartItemCount(get());
       },
 
       // Check if product/variant is in cart
