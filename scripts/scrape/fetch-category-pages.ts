@@ -39,11 +39,17 @@ export interface CategoryPageExtraction {
   paginationLinks: string[];
 }
 
+function isCategoryProductUrl(url: URL): boolean {
+  return url.pathname !== "/" && url.searchParams.has("c");
+}
+
 function normalizePaginationUrl(urlValue: string): string {
   try {
     const parsed = new URL(urlValue);
     parsed.hash = "";
-    parsed.pathname = parsed.pathname.replace(/\/+$/, "") || "/";
+    if (parsed.pathname !== "/" && !parsed.pathname.endsWith("/")) {
+      parsed.pathname = `${parsed.pathname}/`;
+    }
     return parsed.toString();
   } catch {
     return urlValue.trim();
@@ -81,7 +87,7 @@ export function extractCategoryPageData(
 
     const canonicalUrl = canonicalizeUrl(parsed.toString());
 
-    if (isLikelyProductPath(parsed.pathname)) {
+    if (isLikelyProductPath(parsed.pathname) || isCategoryProductUrl(parsed)) {
       productLinks.add(canonicalUrl);
       continue;
     }
@@ -106,7 +112,7 @@ async function scrapeCategory(
   category: CategorySeed,
   baseUrl: string
 ): Promise<{ result: CategoryScrapeResult; productLinks: string[] }> {
-  const queue: string[] = [canonicalizeUrl(category.url)];
+  const queue: string[] = [normalizePaginationUrl(category.url)];
   const visited = new Set<string>();
   const productLinks = new Set<string>();
   const pageUrls: string[] = [];
@@ -138,10 +144,22 @@ async function scrapeCategory(
 
       if (!response.ok) {
         warnings.push(`HTTP ${response.status} for ${pageUrl}`);
+        logger.warn("category page returned non-ok status", {
+          category: category.slug,
+          pageUrl,
+          status: response.status,
+        });
         continue;
       }
 
       const extracted = extractCategoryPageData(response.body, pageUrl, baseUrl);
+      logger.info("category page extracted", {
+        category: category.slug,
+        pageUrl,
+        responseStatus: response.status,
+        productLinksFound: extracted.productLinks.length,
+        paginationLinksFound: extracted.paginationLinks.length,
+      });
 
       if (extracted.label) {
         resolvedLabel = normalizeWhitespace(extracted.label);

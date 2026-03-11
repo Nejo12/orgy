@@ -66,24 +66,27 @@ describe("transformRawProducts", () => {
 
     expect(product._id).toMatch(/^product\.[a-f0-9]{24}$/);
     expect(product._type).toBe("product");
-    expect(product.title).toBe("Alpha Shirt");
+    expect(product.name).toBe("Alpha Shirt");
     expect(product.slug.current).toBe("alpha-shirt");
     expect(product.price).toBe(39.9);
     expect(product.compareAtPrice).toBe(49.9);
-    expect(product.currency).toBe("EUR");
-    expect(product.description).toBe("Detailed description");
-    expect(product.category).toBe("Bekleidung");
-    expect(product.subcategory).toBe("Shirts");
-    expect(product.manufacturer).toBe("KO Music");
-    expect(product.sku).toBe("KO-ALPHA-001");
-    expect(product.stockStatus).toBe("in_stock");
+    expect(product.shortDescription).toBe("Detailed description");
+    expect(product.description?.[0]?.children?.[0]?.text).toBe("Detailed description");
+    expect(product.category).toEqual({
+      _type: "reference",
+      _ref: "category.bekleidung",
+    });
     expect(product.status).toBe("active");
-    expect(product.sourceUrl).toBe("https://streetshop.at/produkt/alpha-shirt/");
-    expect(product.importSource).toBe("streetshop.at");
-    expect(product.scrapedAt).toBe("2026-03-11T08:30:00.000Z");
-    expect(product.importedAt).toBeNull();
-    expect(product.images).toHaveLength(2);
-    expect(product.variants).toHaveLength(1);
+    expect(product.images).toEqual([]);
+    expect(product.tags).toEqual(["KO Music", "Shirts"]);
+    expect(product.variants).toEqual([
+      {
+        _key: expect.any(String),
+        size: "M",
+        sku: "KO-ALPHA-001",
+        stock: 0,
+      },
+    ]);
 
     const ndjsonLines = result.ndjson.trim().split("\n");
     expect(ndjsonLines).toHaveLength(1);
@@ -115,12 +118,13 @@ describe("transformRawProducts", () => {
     const [product] = result.output.products;
 
     expect(product.slug.current).toBe("out-stock-item");
-    expect(product.category).toBe("Caps");
-    expect(product.subcategory).toBeNull();
-    expect(product.stockStatus).toBe("out_of_stock");
+    expect(product.category).toEqual({
+      _type: "reference",
+      _ref: "category.caps",
+    });
     expect(product.status).toBe("soldout");
     expect(product.price).toBe(39.9);
-    expect(product.compareAtPrice).toBeNull();
-    expect(product.importSource).toBe("streetshop.at");
+    expect(product.compareAtPrice).toBeUndefined();
+    expect(product.images).toEqual([]);
   });
 });

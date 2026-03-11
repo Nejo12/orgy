@@ -1,3 +1,5 @@
+import "dotenv/config";
+import { config as loadDotenv } from "dotenv";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -15,6 +17,7 @@ import {
 } from "./shared/types";
 
 const logger = createLogger("scrape:transform-to-sanity");
+loadDotenv({ path: ".env.local", override: false });
 
 const HOME_BREADCRUMB_LABELS = new Set(["home", "start", "startseite", "shop", "products"]);
 
@@ -56,18 +59,8 @@ function deterministicId(sourceUrl: string): string {
   return `product.${hash(sourceUrl, 24)}`;
 }
 
-function normalizeTimestamp(value: string | undefined): string | null {
-  const cleaned = cleanText(value);
-  if (!cleaned) {
-    return null;
-  }
-
-  const parsed = Date.parse(cleaned);
-  if (Number.isNaN(parsed)) {
-    return null;
-  }
-
-  return new Date(parsed).toISOString();
+function deterministicCategoryId(categorySlug: string): string {
+  return `category.${categorySlug}`;
 }
 
 function deriveSlug(sourceUrl: string, slugValue?: string | null, titleValue?: string | null): string {
@@ -109,17 +102,6 @@ function humanizeSlug(slug: string): string {
     .join(" ");
 }
 
-function deriveCurrency(priceText?: string | null, compareAtPriceText?: string | null): string {
-  const value = `${priceText ?? ""} ${compareAtPriceText ?? ""}`.toUpperCase();
-  if (value.includes("USD") || value.includes("$")) {
-    return "USD";
-  }
-  if (value.includes("GBP") || value.includes("£")) {
-    return "GBP";
-  }
-  return "EUR";
-}
-
 function parsePriceText(value: string | null): number | null {
   if (!value) {
     return null;
@@ -153,7 +135,7 @@ function parsePriceText(value: string | null): number | null {
   return Math.round(parsed * 100) / 100;
 }
 
-function deriveCategory(record: RawProductPage): { category: string; subcategory: string | null } {
+function deriveCategory(record: RawProductPage): { name: string; slug: string; subcategory?: string } {
   const breadcrumbs = (record.product?.categoryBreadcrumbs ?? [])
     .map((item) => cleanText(item))
     .filter((item): item is string => Boolean(item));
@@ -163,27 +145,31 @@ function deriveCategory(record: RawProductPage): { category: string; subcategory
   );
 
   if (filteredBreadcrumbs.length > 0) {
+    const categoryName = filteredBreadcrumbs[0];
     return {
-      category: filteredBreadcrumbs[0],
-      subcategory: filteredBreadcrumbs.length > 1 ? filteredBreadcrumbs[1] : null,
+      name: categoryName,
+      slug: slugify(categoryName) || "uncategorized",
+      subcategory: filteredBreadcrumbs.length > 1 ? filteredBreadcrumbs[1] : undefined,
     };
   }
 
   const categorySlugs = (record.categorySlugs ?? []).map((slug) => slugify(slug)).filter(Boolean);
   if (categorySlugs.length > 0) {
+    const categorySlug = categorySlugs[0];
     return {
-      category: humanizeSlug(categorySlugs[0]),
-      subcategory: categorySlugs.length > 1 ? humanizeSlug(categorySlugs[1]) : null,
+      name: humanizeSlug(categorySlug),
+      slug: categorySlug,
+      subcategory: categorySlugs.length > 1 ? humanizeSlug(categorySlugs[1]) : undefined,
     };
   }
 
   return {
-    category: "Uncategorized",
-    subcategory: null,
+    name: "Uncategorized",
+    slug: "uncategorized",
   };
 }
 
-function deriveStockStatus(availabilityText?: string | null): "in_stock" | "out_of_stock" | "unknown" {
+function deriveProductStatus(availabilityText?: string | null): "active" | "soldout" {
   const value = (availabilityText ?? "").toLowerCase();
 
   if (
@@ -194,95 +180,108 @@ function deriveStockStatus(availabilityText?: string | null): "in_stock" | "out_
     value.includes("nicht verf") ||
     value.includes("unavailable")
   ) {
-    return "out_of_stock";
+    return "soldout";
   }
-
-  if (
-    value.includes("in stock") ||
-    value.includes("instock") ||
-    value.includes("verf") ||
-    value.includes("lieferbar") ||
-    value.includes("available") ||
-    value.includes("auf lager")
-  ) {
-    return "in_stock";
-  }
-
-  return "unknown";
+  return "active";
 }
 
 function normalizeImages(
-  imageUrls: string[] | undefined,
-  title: string | null
-): Array<{ _key: string; sourceUrl: string; alt: string | null }> {
-  if (!imageUrls || imageUrls.length === 0) {
-    return [];
+  _imageUrls: string[] | undefined
+): Array<{ _key: string; _type: "image"; alt?: string }> {
+  // Image upload to Sanity assets is intentionally deferred. Returning an empty
+  // array keeps document shape schema-compatible without invalid asset payloads.
+  return [];
+}
+
+function truncateText(value: string | null, maxLength: number): string | undefined {
+  if (!value) {
+    return undefined;
   }
 
-  const unique = Array.from(
-    new Set(
-      imageUrls
-        .map((url) => cleanText(url))
-        .filter((url): url is string => Boolean(url))
-    )
-  ).sort((a, b) => a.localeCompare(b));
+  if (value.length <= maxLength) {
+    return value;
+  }
 
-  return unique.map((url) => ({
-    _key: toKey(url),
-    sourceUrl: url,
-    alt: title,
-  }));
+  return `${value.slice(0, maxLength - 1).trimEnd()}…`;
+}
+
+function toPortableText(value: string | null): TransformedSanityProduct["description"] | undefined {
+  if (!value) {
+    return undefined;
+  }
+
+  const blockText = value.trim();
+  if (blockText.length === 0) {
+    return undefined;
+  }
+
+  return [
+    {
+      _key: toKey(`block:${blockText}`),
+      _type: "block",
+      style: "normal",
+      markDefs: [],
+      children: [
+        {
+          _key: toKey(`span:${blockText}`),
+          _type: "span",
+          marks: [],
+          text: blockText,
+        },
+      ],
+    },
+  ];
 }
 
 function normalizeVariants(
-  variants: Array<{ label?: string; value: string }> | undefined
-): Array<{ _key: string; label: string | null; value: string }> {
+  variants: Array<{ label?: string; value: string }> | undefined,
+  sku: string | null
+): TransformedSanityProduct["variants"] {
   if (!variants || variants.length === 0) {
-    return [];
+    return undefined;
   }
 
-  const normalized = variants
-    .map((variant) => {
-      const label = cleanText(variant.label);
-      const value = cleanText(variant.value);
-      if (!value) {
-        return null;
-      }
+  const normalized: Array<{ size?: string; color?: string }> = [];
 
-      return {
-        label,
-        value,
-      };
-    })
-    .filter(
-      (variant): variant is { label: string | null; value: string } => variant !== null
-    )
-    .sort((a, b) => `${a.label ?? ""}:${a.value}`.localeCompare(`${b.label ?? ""}:${b.value}`));
+  for (const variant of variants) {
+    const label = cleanText(variant.label);
+    const value = cleanText(variant.value);
+    if (!value) {
+      continue;
+    }
 
-  const deduped: Array<{ _key: string; label: string | null; value: string }> = [];
+    const loweredLabel = (label ?? "").toLowerCase();
+    const isColor = loweredLabel.includes("color") || loweredLabel.includes("farbe");
+    normalized.push(isColor ? { color: value } : { size: value });
+  }
+
+  normalized.sort((a, b) => `${a.size ?? ""}:${a.color ?? ""}`.localeCompare(`${b.size ?? ""}:${b.color ?? ""}`));
+
+  const deduped: NonNullable<TransformedSanityProduct["variants"]> = [];
   let previousKey: string | null = null;
 
   for (const variant of normalized) {
-    const key = `${variant.label ?? ""}:${variant.value}`;
+    const key = `${variant.size ?? ""}:${variant.color ?? ""}:${sku ?? ""}`;
     if (key === previousKey) {
       continue;
     }
 
     deduped.push({
       _key: toKey(key),
-      label: variant.label,
-      value: variant.value,
+      ...(variant.size ? { size: variant.size } : {}),
+      ...(variant.color ? { color: variant.color } : {}),
+      ...(sku ? { sku } : {}),
+      stock: 0,
     });
 
     previousKey = key;
   }
 
-  return deduped;
+  return deduped.length > 0 ? deduped : undefined;
 }
 
 function toTransformedProduct(
-  record: RawProductPage,
-  importSource: string
+  record: RawProductPage
 ): TransformedSanityProduct | { skipped: { sourceUrl: string; reason: string } } {
   if (record.status !== "ok" || !record.product) {
     return {
@@ -293,44 +292,54 @@ function toTransformedProduct(
     };
   }
 
-  const title = cleanText(record.product.title);
-  const slug = deriveSlug(record.sourceUrl, cleanText(record.product.slug), title);
-  const description = cleanText(record.product.descriptionText) ?? cleanText(record.product.descriptionHtml);
+  const productName = cleanText(record.product.title);
+  const slug = deriveSlug(record.sourceUrl, cleanText(record.product.slug), productName);
+  const descriptionText =
+    cleanText(record.product.descriptionText) ?? cleanText(record.product.descriptionHtml);
   const priceText = cleanText(record.product.priceText);
   const comparePriceText = cleanText(record.product.compareAtPriceText);
   const price = parsePriceText(priceText);
-  const compareAtPrice = parsePriceText(comparePriceText);
-  const currency = deriveCurrency(priceText, comparePriceText);
-  const manufacturer = cleanText(record.product.manufacturer) ?? cleanText(record.product.brand);
+  if (price === null) {
+    return {
+      skipped: {
+        sourceUrl: record.sourceUrl,
+        reason: "missing_price",
+      },
+    };
+  }
+
+  const compareAtPrice = parsePriceText(comparePriceText) ?? undefined;
+  const shortDescription = truncateText(descriptionText, 200);
+  const description = toPortableText(descriptionText);
   const sku = cleanText(record.product.sku);
-  const stockStatus = deriveStockStatus(cleanText(record.product.availabilityText));
-  const status = stockStatus === "out_of_stock" ? "soldout" : "active";
-  const { category, subcategory } = deriveCategory(record);
+  const variants = normalizeVariants(record.product.variants, sku);
+  const status = deriveProductStatus(cleanText(record.product.availabilityText));
+  const category = deriveCategory(record);
+  const tags = [cleanText(record.product.manufacturer) ?? cleanText(record.product.brand), category.subcategory]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => value.trim());
 
   return {
     _id: deterministicId(record.sourceUrl),
     _type: "product",
-    title: title ?? humanizeSlug(slug),
+    name: productName ?? humanizeSlug(slug),
     slug: {
       _type: "slug",
       current: slug,
     },
+    images: normalizeImages(record.product.imageUrls),
+    category: {
+      _type: "reference",
+      _ref: deterministicCategoryId(category.slug),
+    },
     price,
-    compareAtPrice,
-    currency,
-    description,
-    category,
-    subcategory,
-    manufacturer,
-    sku,
-    stockStatus,
+    ...(compareAtPrice !== undefined ? { compareAtPrice } : {}),
+    ...(shortDescription ? { shortDescription } : {}),
+    ...(description ? { description } : {}),
+    ...(variants ? { variants } : {}),
+    ...(tags.length > 0 ? { tags: Array.from(new Set(tags)).sort((a, b) => a.localeCompare(b)) } : {}),
+    featured: false,
     status,
-    sourceUrl: record.sourceUrl,
-    importSource: cleanText(importSource) ?? SCRAPER_DEFAULTS.sourceName,
-    scrapedAt: normalizeTimestamp(record.fetchedAt),
-    importedAt: null,
-    images: normalizeImages(record.product.imageUrls, title),
-    variants: normalizeVariants(record.product.variants),
   };
 }
 
@@ -375,7 +384,7 @@ export function transformRawProducts(
   const skipped: Array<{ sourceUrl: string; reason: string }> = [];
 
   for (const record of sortedRecords) {
-    const result = toTransformedProduct(record, importSource);
+    const result = toTransformedProduct(record);
     if ("skipped" in result) {
       skipped.push(result.skipped);
       continue;

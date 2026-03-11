@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildCategoryDocuments,
+  importCategoryDocuments,
   importDocuments,
   parseImportCliOptions,
   parseNdjson,
@@ -11,27 +13,44 @@ function buildProduct(overrides: Partial<TransformedSanityProduct> = {}): Transf
   return {
     _id: "product.0123456789abcdef01234567",
     _type: "product",
-    title: "Alpha Shirt",
+    name: "Alpha Shirt",
     slug: {
       _type: "slug",
       current: "alpha-shirt",
     },
+    images: [],
+    category: {
+      _type: "reference",
+      _ref: "category.bekleidung",
+    },
     price: 39.9,
     compareAtPrice: 49.9,
-    currency: "EUR",
-    description: "Description",
-    category: "Bekleidung",
-    subcategory: "Shirts",
-    manufacturer: "KO",
-    sku: "SKU-123",
-    stockStatus: "in_stock",
+    shortDescription: "Description",
+    description: [
+      {
+        _key: "desc-block",
+        _type: "block",
+        style: "normal",
+        markDefs: [],
+        children: [
+          {
+            _key: "desc-span",
+            _type: "span",
+            marks: [],
+            text: "Description",
+          },
+        ],
+      },
+    ],
+    variants: [
+      {
+        _key: "variant-1",
+        size: "M",
+        stock: 0,
+      },
+    ],
+    featured: false,
     status: "active",
-    sourceUrl: "https://streetshop.at/produkt/alpha-shirt/",
-    importSource: "streetshop.at",
-    scrapedAt: null,
-    importedAt: null,
-    images: [],
-    variants: [],
     ...overrides,
   };
 }
@@ -136,5 +155,47 @@ describe("import-to-sanity helpers", () => {
         reason: "boom",
       },
     ]);
+  });
+
+  it("builds deterministic category docs and supports dry-run category import", async () => {
+    const docs = [
+      buildProduct(),
+      buildProduct({
+        _id: "product.bbbbbbbbbbbbbbbbbbbbbbbb",
+        category: { _type: "reference", _ref: "category.music" },
+      }),
+      buildProduct({
+        _id: "product.cccccccccccccccccccccccc",
+        category: { _type: "reference", _ref: "category.music" },
+      }),
+    ];
+
+    const categories = buildCategoryDocuments(docs);
+    expect(categories).toEqual([
+      {
+        _id: "category.bekleidung",
+        _type: "category",
+        name: "Bekleidung",
+        slug: { _type: "slug", current: "bekleidung" },
+      },
+      {
+        _id: "category.music",
+        _type: "category",
+        name: "Music",
+        slug: { _type: "slug", current: "music" },
+      },
+    ]);
+
+    const result = await importCategoryDocuments(categories, { dryRun: true });
+    expect(result).toEqual({
+      imported: 0,
+      failed: 0,
+      skipped: 2,
+      skippedRecords: [
+        { _id: "category.bekleidung", reason: "dry_run" },
+        { _id: "category.music", reason: "dry_run" },
+      ],
+      failedRecords: [],
+    });
   });
 });

@@ -1,0 +1,95 @@
+{
+  "categories": [
+    {
+      "id": "accessoires",
+      "label": "Accessoires",
+      "pagesScraped": 3,
+      "pageUrls": [
+        "https://streetshop.at/accessoires/",
+        "https://streetshop.at/accessoires/?p=1",
+        "https://streetshop.at/accessoires/?p=2"
+      ],
+      "productLinkCount": 18,
+      "slug": "accessoires",
+      "status": "ok",
+      "url": "https://streetshop.at/accessoires",
+      "warnings": []
+    },
+    {
+      "id": "bekleidung",
+      "label": "Bekleidung",
+      "pagesScraped": 5,
+      "pageUrls": [
+        "https://streetshop.at/bekleidung/",
+        "https://streetshop.at/bekleidung/?p=1",
+        "https://streetshop.at/bekleidung/?p=2",
+        "https://streetshop.at/bekleidung/?p=3",
+        "https://streetshop.at/bekleidung/?p=4"
+      ],
+      "productLinkCount": 43,
+      "slug": "bekleidung",
+      "status": "ok",
+      "url": "https://streetshop.at/bekleidung",
+      "warnings": []
+    },
+    {
+      "id": "caps",
+      "label": "Caps &amp; Mützen",
+      "pagesScraped": 1,
+      "pageUrls": [
+        "https://streetshop.at/caps-muetzen/"
+      ],
+      "productLinkCount": 7,
+      "slug": "caps",
+      "status": "ok",
+      "url": "https://streetshop.at/caps-muetzen",
+      "warnings": []
+    },
+    {
+      "id": "filme",
+      "label": "Blu-Ray/DVD",
+      "pagesScraped": 1,
+      "pageUrls": [
+        "https://streetshop.at/filme/"
+      ],
+      "productLinkCount": 11,
+      "slug": "filme",
+      "status": "ok",
+      "url": "https://streetshop.at/filme",
+      "warnings": []
+    },
+    {
+      "id": "musik",
+      "label": "Musik",
+      "pagesScraped": 20,
+      "pageUrls": [
+        "https://streetshop.at/musik/",
+        "https://streetshop.at/musik/?p=1",
+        "https://streetshop.at/musik/?p=10",
+        "https://streetshop.at/musik/?p=11",
+        "https://streetshop.at/musik/?p=12",
+        "https://streetshop.at/musik/?p=13",
+        "https://streetshop.at/musik/?p=14",
+        "https://streetshop.at/musik/?p=15",
+        "https://streetshop.at/musik/?p=16",
+        "https://streetshop.at/musik/?p=17",
+        "https://streetshop.at/musik/?p=18",
+        "https://streetshop.at/musik/?p=19",
+        "https://streetshop.at/musik/?p=2",
+        "https://streetshop.at/musik/?p=20",
+        "https://streetshop.at/musik/?p=21",
+        "https://streetshop.at/musik/?p=3",
+        "https://streetshop.at/musik/?p=4",
+        "https://streetshop.at/musik/?p=5",
+        "https://streetshop.at/musik/?p=6",
+        "https://streetshop.at/musik/?p=7"
+      ],
+      "productLinkCount": 226,
+      "slug": "musik",
+      "status": "ok",
+      "url": "https://streetshop.at/musik",
+      "warnings": []
+    }
+  ],
+  "sourceName": "streetshop.at"
+}

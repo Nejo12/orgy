@@ -12,11 +12,11 @@ export default function Header() {
 
   const navigation = [
     { name: "Shop", href: "/produkte" },
-    { name: "Bekleidung", href: "/produkte/bekleidung" },
-    { name: "Caps & Mützen", href: "/produkte/caps" },
-    { name: "Musik", href: "/produkte/musik" },
-    { name: "Filme", href: "/produkte/filme" },
-    { name: "Accessoires", href: "/produkte/accessoires" },
+    { name: "Bekleidung", href: "/produkte?category=bekleidung" },
+    { name: "Caps & Mützen", href: "/produkte?category=caps" },
+    { name: "Musik", href: "/produkte?category=musik" },
+    { name: "Filme", href: "/produkte?category=filme" },
+    { name: "Accessoires", href: "/produkte?category=accessoires" },
   ];
 
   return (

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ProductGrid, ProductFilters, ProductSortWrapper } from "@/components/product";
+import { CATEGORIES } from "@/lib/constants";
 import { client } from "@/lib/sanity/client";
 import { Product, ProductListingParams } from "@/types";
 
@@ -27,8 +28,19 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
   const conditions: string[] = ['_type == "product"', 'coalesce(status, "active") == "active"'];
 
   if (filters?.category) {
-    conditions.push("category->slug.current == $category");
-    queryParams.category = filters.category;
+    const normalizedCategory = filters.category.trim().toLowerCase();
+    const categoryConfig = CATEGORIES.find(
+      (category) => category.slug === normalizedCategory || category.id === normalizedCategory
+    );
+    const fallbackCategoryLabel =
+      categoryConfig?.name ??
+      `${normalizedCategory.charAt(0).toUpperCase()}${normalizedCategory.slice(1)}`;
+
+    conditions.push(
+      "(category->slug.current == $categorySlug || category in [$categorySlug, $categoryLabel])"
+    );
+    queryParams.categorySlug = normalizedCategory;
+    queryParams.categoryLabel = fallbackCategoryLabel;
   }
 
   if (filters?.minPrice !== undefined) {
@@ -73,10 +85,10 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
       orderBy = "price desc";
       break;
     case "name-asc":
-      orderBy = "name asc";
+      orderBy = "coalesce(name, title) asc";
       break;
     case "name-desc":
-      orderBy = "name desc";
+      orderBy = "coalesce(name, title) desc";
       break;
     case "newest":
     default:
@@ -88,10 +100,10 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
     ${conditions.join(" && ")}
   ] | order(${orderBy}) {
     "id": _id,
-    name,
+    "name": coalesce(name, title),
     "slug": slug.current,
     "images": coalesce(images, [])[]{
-      "url": asset->url,
+      "url": coalesce(asset->url, sourceUrl),
       "alt": alt
     },
     price,

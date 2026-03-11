@@ -1,4 +1,6 @@
+import "dotenv/config";
 import { createClient, type SanityClient } from "@sanity/client";
+import { config as loadDotenv } from "dotenv";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,9 +13,11 @@ import {
 } from "./shared/types";
 
 const logger = createLogger("scrape:import-to-sanity");
+loadDotenv({ path: ".env.local", override: false });
 
 const DEFAULT_INPUT_PATH = join(DATA_DIRECTORIES.transformed, "sanity-products.ndjson");
 const DETERMINISTIC_PRODUCT_ID_PATTERN = /^product\.[a-f0-9]{24}$/;
+const CATEGORY_ID_PREFIX = "category.";
 
 export interface ImportCliOptions {
   inputPath: string;
@@ -66,8 +70,28 @@ export interface NdjsonParseResult {
   skipped: ImportSkipRecord[];
 }
 
+type WritableSanityDocument = TransformedSanityProduct | SanityCategoryDocument;
+
 export interface SanityWriteClient {
-  createOrReplace: (document: TransformedSanityProduct) => Promise<unknown>;
+  createOrReplace: (document: WritableSanityDocument) => Promise<unknown>;
+}
+
+export interface SanityCategoryDocument {
+  _id: string;
+  _type: "category";
+  name: string;
+  slug: {
+    _type: "slug";
+    current: string;
+  };
+}
+
+export interface CategoryImportResult {
+  imported: number;
+  failed: number;
+  skipped: number;
+  skippedRecords: ImportSkipRecord[];
+  failedRecords: ImportFailureRecord[];
 }
 
 function parsePositiveInteger(rawValue: string | undefined): number | undefined {
@@ -205,6 +229,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function isReference(value: unknown): value is { _type: "reference"; _ref: string } {
+  return (
+    isRecord(value) &&
+    value._type === "reference" &&
+    typeof value._ref === "string" &&
+    value._ref.trim().length > 0
+  );
+}
+
 function isTransformedSanityProduct(value: unknown): value is TransformedSanityProduct {
   if (!isRecord(value)) {
     return false;
@@ -216,8 +249,60 @@ function isTransformedSanityProduct(value: unknown): value is TransformedSanityP
     isRecord(value.slug) &&
     value.slug._type === "slug" &&
     typeof value.slug.current === "string" &&
-    typeof value.title === "string"
+    typeof value.name === "string" &&
+    typeof value.price === "number" &&
+    Array.isArray(value.images) &&
+    isReference(value.category) &&
+    value.category._ref.startsWith(CATEGORY_ID_PREFIX)
   );
+}
+
+function humanizeSlug(value: string): string {
+  return value
+    .split(/[-_]+/g)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
+}
+
+function toCategorySlug(referenceId: string): string | null {
+  if (!referenceId.startsWith(CATEGORY_ID_PREFIX)) {
+    return null;
+  }
+
+  const slug = referenceId.slice(CATEGORY_ID_PREFIX.length).trim();
+  return slug.length > 0 ? slug : null;
+}
+
+function toCategoryDocument(referenceId: string): SanityCategoryDocument | null {
+  const slug = toCategorySlug(referenceId);
+  if (!slug) {
+    return null;
+  }
+
+  return {
+    _id: referenceId,
+    _type: "category",
+    name: humanizeSlug(slug),
+    slug: {
+      _type: "slug",
+      current: slug,
+    },
+  };
+}
+
+export function buildCategoryDocuments(products: TransformedSanityProduct[]): SanityCategoryDocument[] {
+  const categoryMap = new Map<string, SanityCategoryDocument>();
+
+  for (const product of products) {
+    const categoryDoc = toCategoryDocument(product.category._ref);
+    if (!categoryDoc) {
+      continue;
+    }
+    categoryMap.set(categoryDoc._id, categoryDoc);
+  }
+
+  return Array.from(categoryMap.values()).sort((a, b) => a.slug.current.localeCompare(b.slug.current));
 }
 
 export function selectImportDocuments(
@@ -304,7 +389,7 @@ function createSanityWriteClient(config: ImportEnvConfig): SanityWriteClient {
   });
 
   return {
-    createOrReplace: (document) => client.createOrReplace(document),
+    createOrReplace: (document) => client.createOrReplace(document as never),
   };
 }
 
@@ -359,6 +444,51 @@ export async function importDocuments(
   };
 }
 
+export async function importCategoryDocuments(
+  categories: SanityCategoryDocument[],
+  options: { dryRun: boolean; writer?: SanityWriteClient }
+): Promise<CategoryImportResult> {
+  let imported = 0;
+  let failed = 0;
+  let skipped = 0;
+  const skippedRecords: ImportSkipRecord[] = [];
+  const failedRecords: ImportFailureRecord[] = [];
+
+  for (const category of categories) {
+    if (options.dryRun) {
+      skipped += 1;
+      skippedRecords.push({
+        _id: category._id,
+        reason: "dry_run",
+      });
+      continue;
+    }
+
+    if (!options.writer) {
+      throw new Error("Missing Sanity writer client for non-dry-run category import");
+    }
+
+    try {
+      await options.writer.createOrReplace(category);
+      imported += 1;
+    } catch (error) {
+      failed += 1;
+      failedRecords.push({
+        _id: category._id,
+        reason: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  return {
+    imported,
+    failed,
+    skipped,
+    skippedRecords,
+    failedRecords,
+  };
+}
+
 export async function run(
   argv: string[] = process.argv.slice(2),
   env: NodeJS.ProcessEnv = process.env
@@ -394,6 +524,12 @@ export async function run(
       ? undefined
       : createSanityWriteClient(envConfig);
 
+  const categoryDocs = buildCategoryDocuments(selectedResult.selected);
+  const categoryImportResult = await importCategoryDocuments(categoryDocs, {
+    dryRun: cliOptions.dryRun,
+    writer,
+  });
+
   const importResult = await importDocuments(selectedResult.selected, {
     dryRun: cliOptions.dryRun,
     writer,
@@ -404,11 +540,20 @@ export async function run(
     dryRun: cliOptions.dryRun,
     parsedLines: parsed.lines.length,
     selected: selectedResult.selected.length,
-    imported: importResult.imported,
-    skipped: parsed.skipped.length + selectedResult.skipped.length + importResult.skipped,
-    failed: importResult.failed,
-    skippedRecords: [...parsed.skipped, ...selectedResult.skipped, ...importResult.skippedRecords],
-    failedRecords: importResult.failedRecords,
+    imported: categoryImportResult.imported + importResult.imported,
+    skipped:
+      parsed.skipped.length +
+      selectedResult.skipped.length +
+      categoryImportResult.skipped +
+      importResult.skipped,
+    failed: categoryImportResult.failed + importResult.failed,
+    skippedRecords: [
+      ...parsed.skipped,
+      ...selectedResult.skipped,
+      ...categoryImportResult.skippedRecords,
+      ...importResult.skippedRecords,
+    ],
+    failedRecords: [...categoryImportResult.failedRecords, ...importResult.failedRecords],
   };
 
   logger.info("import complete", {
@@ -416,6 +561,7 @@ export async function run(
     dryRun: summary.dryRun,
     parsedLines: summary.parsedLines,
     selected: summary.selected,
+    categories: categoryDocs.length,
     imported: summary.imported,
     skipped: summary.skipped,
     failed: summary.failed,

@@ -119,35 +119,46 @@ export interface RawProductsOutput {
 export interface TransformedSanityProduct {
   _id: string;
   _type: "product";
-  title: string;
+  name: string;
   slug: {
     _type: "slug";
     current: string;
   };
-  price: number | null;
-  compareAtPrice: number | null;
-  currency: string;
-  description: string | null;
-  category: string;
-  subcategory: string | null;
-  manufacturer: string | null;
-  sku: string | null;
-  stockStatus: "in_stock" | "out_of_stock" | "unknown";
-  status: "active" | "soldout";
-  sourceUrl: string;
-  importSource: string;
-  scrapedAt: string | null;
-  importedAt: string | null;
   images: Array<{
     _key: string;
-    sourceUrl: string;
-    alt: string | null;
+    _type: "image";
+    alt?: string;
   }>;
-  variants: Array<{
+  category: {
+    _type: "reference";
+    _ref: string;
+  };
+  price: number;
+  compareAtPrice?: number;
+  shortDescription?: string;
+  description?: Array<{
     _key: string;
-    label: string | null;
-    value: string;
+    _type: "block";
+    style: "normal";
+    markDefs: [];
+    children: Array<{
+      _key: string;
+      _type: "span";
+      marks: [];
+      text: string;
+    }>;
   }>;
+  variants?: Array<{
+    _key: string;
+    size?: string;
+    color?: string;
+    sku?: string;
+    stock: number;
+    barcode?: string;
+  }>;
+  featured?: boolean;
+  status: "active" | "soldout";
+  tags?: string[];
 }
 
 export interface TransformedSanityProductsOutput {
