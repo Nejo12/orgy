@@ -36,8 +36,18 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
       categoryConfig?.name ??
       `${normalizedCategory.charAt(0).toUpperCase()}${normalizedCategory.slice(1)}`;
 
+    const supportsTagFallback = normalizedCategory === "musik";
     conditions.push(
-      "(category->slug.current == $categorySlug || category in [$categorySlug, $categoryLabel])"
+      supportsTagFallback
+        ? `(
+            category->slug.current == $categorySlug ||
+            lower(category->name) == $categorySlug ||
+            $categoryLabel in coalesce(tags, [])
+          )`
+        : `(
+            category->slug.current == $categorySlug ||
+            lower(category->name) == $categorySlug
+          )`
     );
     queryParams.categorySlug = normalizedCategory;
     queryParams.categoryLabel = fallbackCategoryLabel;
@@ -89,6 +99,9 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
       break;
     case "name-desc":
       orderBy = "coalesce(name, title) desc";
+      break;
+    case "bestseller":
+      orderBy = "coalesce(featured, false) desc, _createdAt desc";
       break;
     case "newest":
     default:

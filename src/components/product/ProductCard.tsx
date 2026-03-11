@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Heart } from "lucide-react";
+import { Heart, ImageOff } from "lucide-react";
 import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import { AddToCartButton } from "@/components/cart";
@@ -18,15 +18,20 @@ interface ProductCardProps {
 export default function ProductCard({ product, onAddToCart, onToggleWishlist }: ProductCardProps) {
   const [imageIndex, setImageIndex] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const images = product.images ?? [];
 
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
   const discountPercentage = hasDiscount
     ? Math.round(((product.compareAtPrice! - product.price) / product.compareAtPrice!) * 100)
     : 0;
 
-  const totalStock = product.variants?.reduce((sum, v) => sum + v.stock, 0) || 0;
-  const isOutOfStock = totalStock === 0 || product.status === "soldout";
-  const isLowStock = totalStock > 0 && totalStock <= 5;
+  const hasVariantStock = Boolean(product.variants && product.variants.length > 0);
+  const totalStock = hasVariantStock
+    ? product.variants!.reduce((sum, variant) => sum + Math.max(0, variant.stock ?? 0), 0)
+    : null;
+  const isOutOfStock = product.status === "soldout" || (hasVariantStock && (totalStock ?? 0) <= 0);
+  const isLowStock =
+    hasVariantStock && !isOutOfStock && totalStock !== null && totalStock > 0 && totalStock <= 5;
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -35,10 +40,16 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
   };
 
   const slugValue = typeof product.slug === "string" ? product.slug : product.slug.current;
-  const activeImage = product.images[imageIndex];
-  const activeImageUrl = activeImage?.url || activeImage?.asset?.url;
+  const activeImage = images[imageIndex];
+  const activeImageUrl = activeImage?.url || activeImage?.asset?.url || null;
   const categoryName =
-    product.category && !("_ref" in product.category) ? product.category.name : undefined;
+    product.category && !("_ref" in product.category) && product.category.name
+      ? product.category.name
+      : "Unkategorisiert";
+  const description =
+    typeof product.shortDescription === "string" && product.shortDescription.trim().length > 0
+      ? product.shortDescription
+      : "Keine Beschreibung verfügbar.";
 
   return (
     <Link href={`/produkte/${slugValue}`}>
@@ -50,10 +61,10 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
         {/* Image Container */}
         <div
           className="bg-concrete-800 relative aspect-square overflow-hidden"
-          onMouseEnter={() => product.images.length > 1 && setImageIndex(1)}
+          onMouseEnter={() => images.length > 1 && setImageIndex(1)}
           onMouseLeave={() => setImageIndex(0)}
         >
-          {activeImageUrl && (
+          {activeImageUrl ? (
             <Image
               src={activeImageUrl}
               alt={activeImage?.alt || product.name}
@@ -61,6 +72,11 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
               className="object-cover transition-transform duration-300 group-hover:scale-110"
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
             />
+          ) : (
+            <div className="text-concrete-500 absolute inset-0 flex flex-col items-center justify-center gap-2">
+              <ImageOff size={28} aria-hidden="true" />
+              <span className="text-xs uppercase">Kein Bild verfugbar</span>
+            </div>
           )}
 
           {/* Badges */}
@@ -75,7 +91,7 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
                 Featured
               </span>
             )}
-            {isLowStock && !isOutOfStock && (
+            {isLowStock && !isOutOfStock && totalStock !== null && (
               <span className="bg-street-yellow text-street-black px-2 py-1 text-xs font-bold uppercase">
                 Nur {totalStock} übrig
               </span>
@@ -121,11 +137,9 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
         {/* Product Info */}
         <div className="flex flex-1 flex-col p-4">
           {/* Category */}
-          {categoryName && (
-            <span className="text-concrete-400 mb-1 text-xs tracking-wider uppercase">
-              {categoryName}
-            </span>
-          )}
+          <span className="text-concrete-400 mb-1 text-xs tracking-wider uppercase">
+            {categoryName}
+          </span>
 
           {/* Product Name */}
           <h3 className="font-bebas text-street-white group-hover:text-street-red mb-2 line-clamp-2 text-xl transition-colors">
@@ -133,11 +147,9 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
           </h3>
 
           {/* Short Description */}
-          {product.shortDescription && (
-            <p className="text-concrete-400 mb-3 line-clamp-2 flex-1 text-sm">
-              {product.shortDescription}
-            </p>
-          )}
+          <p className="text-concrete-400 mb-3 line-clamp-2 min-h-10 flex-1 text-sm">
+            {description}
+          </p>
 
           {/* Price */}
           <div className="mt-auto flex items-center gap-2">
