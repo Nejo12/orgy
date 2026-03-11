@@ -14,6 +14,8 @@ interface ProductGalleryProps {
 export default function ProductGallery({ images, productName }: ProductGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const selectedImage = images[selectedIndex];
+  const selectedImageUrl = selectedImage?.url || selectedImage?.asset?.url;
 
   const handlePrevious = () => {
     setSelectedIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -44,17 +46,23 @@ export default function ProductGallery({ images, productName }: ProductGalleryPr
             transition={{ duration: 0.3 }}
             className="relative h-full w-full"
           >
-            <Image
-              src={images[selectedIndex].url}
-              alt={images[selectedIndex].alt || `${productName} - Bild ${selectedIndex + 1}`}
-              fill
-              className={`object-cover transition-transform duration-300 ${
-                isZoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in"
-              }`}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority={selectedIndex === 0}
-              onClick={() => setIsZoomed(!isZoomed)}
-            />
+            {selectedImageUrl ? (
+              <Image
+                src={selectedImageUrl}
+                alt={selectedImage?.alt || `${productName} - Bild ${selectedIndex + 1}`}
+                fill
+                className={`object-cover transition-transform duration-300 ${
+                  isZoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in"
+                }`}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                priority={selectedIndex === 0}
+                onClick={() => setIsZoomed(!isZoomed)}
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <p className="text-concrete-500 text-sm">Kein Bild verfügbar</p>
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
 
@@ -94,25 +102,33 @@ export default function ProductGallery({ images, productName }: ProductGalleryPr
       {/* Thumbnails */}
       {images.length > 1 && (
         <div className="grid grid-cols-4 gap-2 md:grid-cols-6">
-          {images.map((image, index) => (
-            <button
-              key={index}
-              onClick={() => setSelectedIndex(index)}
-              className={`relative aspect-square overflow-hidden border-2 transition-all ${
-                selectedIndex === index
-                  ? "border-street-red"
-                  : "border-concrete-700 hover:border-concrete-500"
-              }`}
-            >
-              <Image
-                src={image.url}
-                alt={image.alt || `${productName} - Miniaturansicht ${index + 1}`}
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 25vw, 100px"
-              />
-            </button>
-          ))}
+          {images.map((image, index) => {
+            const thumbnailUrl = image.url || image.asset?.url;
+
+            return (
+              <button
+                key={index}
+                onClick={() => setSelectedIndex(index)}
+                className={`relative aspect-square overflow-hidden border-2 transition-all ${
+                  selectedIndex === index
+                    ? "border-street-red"
+                    : "border-concrete-700 hover:border-concrete-500"
+                }`}
+              >
+                {thumbnailUrl ? (
+                  <Image
+                    src={thumbnailUrl}
+                    alt={image.alt || `${productName} - Miniaturansicht ${index + 1}`}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 25vw, 100px"
+                  />
+                ) : (
+                  <div className="bg-concrete-800 h-full w-full" />
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { X, SlidersHorizontal } from "lucide-react";
 import { Button, Input } from "@/components/ui";
 import { SIZES, COLORS } from "@/lib/constants";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface ProductFiltersProps {
   onFilterChange?: (filters: FilterState) => void;
@@ -72,154 +71,143 @@ export default function ProductFilters({ onFilterChange, categories }: ProductFi
       </div>
 
       {/* Desktop Sidebar / Mobile Drawer */}
-      <AnimatePresence>
-        {(isOpen || window.innerWidth >= 1024) && (
-          <motion.div
-            initial={{ x: -300 }}
-            animate={{ x: 0 }}
-            exit={{ x: -300 }}
-            className="bg-concrete-900 border-concrete-800 fixed inset-y-0 left-0 z-50 w-80 overflow-y-auto border-r p-6 lg:static lg:w-auto"
-          >
-            {/* Header */}
-            <div className="mb-6 flex items-center justify-between">
-              <h3 className="font-bebas text-street-white text-2xl uppercase">Filter</h3>
-              <div className="flex items-center gap-2">
-                {activeFilterCount > 0 && (
-                  <button
-                    onClick={clearFilters}
-                    className="text-concrete-400 hover:text-street-red text-sm"
-                  >
-                    Zurücksetzen
-                  </button>
-                )}
-                <button onClick={() => setIsOpen(false)} className="text-concrete-400 lg:hidden">
-                  <X size={24} />
-                </button>
-              </div>
-            </div>
-
-            {/* Categories */}
-            {categories && categories.length > 0 && (
-              <div className="mb-6">
-                <h4 className="text-street-white mb-3 text-sm font-bold uppercase">Kategorie</h4>
-                <div className="space-y-2">
-                  {categories.map((category) => (
-                    <label key={category.id} className="flex cursor-pointer items-center">
-                      <input
-                        type="radio"
-                        name="category"
-                        checked={filters.category === category.id}
-                        onChange={() =>
-                          handleFilterChange(
-                            "category",
-                            filters.category === category.id ? undefined : category.id
-                          )
-                        }
-                        className="mr-2"
-                      />
-                      <span className="text-concrete-300">{category.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
+      <div
+        className={`bg-concrete-900 border-concrete-800 fixed inset-y-0 left-0 z-50 w-80 overflow-y-auto border-r p-6 transition-transform duration-300 lg:static lg:w-auto lg:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Header */}
+        <div className="mb-6 flex items-center justify-between">
+          <h3 className="font-bebas text-street-white text-2xl uppercase">Filter</h3>
+          <div className="flex items-center gap-2">
+            {activeFilterCount > 0 && (
+              <button
+                onClick={clearFilters}
+                className="text-concrete-400 hover:text-street-red text-sm"
+              >
+                Zurücksetzen
+              </button>
             )}
+            <button onClick={() => setIsOpen(false)} className="text-concrete-400 lg:hidden">
+              <X size={24} />
+            </button>
+          </div>
+        </div>
 
-            {/* Price Range */}
-            <div className="mb-6">
-              <h4 className="text-street-white mb-3 text-sm font-bold uppercase">Preis</h4>
-              <div className="flex gap-2">
-                <Input
-                  type="number"
-                  placeholder="Min"
-                  value={filters.minPrice || ""}
-                  onChange={(e) =>
-                    handleFilterChange(
-                      "minPrice",
-                      e.target.value ? Number(e.target.value) : undefined
-                    )
-                  }
-                  className="w-full"
-                />
-                <Input
-                  type="number"
-                  placeholder="Max"
-                  value={filters.maxPrice || ""}
-                  onChange={(e) =>
-                    handleFilterChange(
-                      "maxPrice",
-                      e.target.value ? Number(e.target.value) : undefined
-                    )
-                  }
-                  className="w-full"
-                />
-              </div>
+        {/* Categories */}
+        {categories && categories.length > 0 && (
+          <div className="mb-6">
+            <h4 className="text-street-white mb-3 text-sm font-bold uppercase">Kategorie</h4>
+            <div className="space-y-2">
+              {categories.map((category) => (
+                <label key={category.id} className="flex cursor-pointer items-center">
+                  <input
+                    type="radio"
+                    name="category"
+                    checked={filters.category === category.id}
+                    onChange={() =>
+                      handleFilterChange(
+                        "category",
+                        filters.category === category.id ? undefined : category.id
+                      )
+                    }
+                    className="mr-2"
+                  />
+                  <span className="text-concrete-300">{category.name}</span>
+                </label>
+              ))}
             </div>
-
-            {/* Sizes */}
-            <div className="mb-6">
-              <h4 className="text-street-white mb-3 text-sm font-bold uppercase">Größe</h4>
-              <div className="flex flex-wrap gap-2">
-                {SIZES.clothing.map((size) => (
-                  <button
-                    key={size}
-                    onClick={() => handleSizeToggle(size)}
-                    className={`border-2 px-3 py-2 text-sm font-semibold transition-colors ${
-                      filters.sizes?.includes(size)
-                        ? "border-street-red bg-street-red text-street-white"
-                        : "border-concrete-700 text-concrete-300 hover:border-street-red"
-                    }`}
-                  >
-                    {size}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Colors */}
-            <div className="mb-6">
-              <h4 className="text-street-white mb-3 text-sm font-bold uppercase">Farbe</h4>
-              <div className="flex flex-wrap gap-2">
-                {COLORS.map((color) => (
-                  <button
-                    key={color.name}
-                    onClick={() => handleColorToggle(color.name)}
-                    className={`border-2 px-3 py-2 text-xs font-semibold transition-colors ${
-                      filters.colors?.includes(color.name)
-                        ? "border-street-red bg-street-red text-street-white"
-                        : "border-concrete-700 text-concrete-300 hover:border-street-red"
-                    }`}
-                    title={color.name}
-                  >
-                    {color.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Checkboxes */}
-            <div className="space-y-3">
-              <label className="flex cursor-pointer items-center">
-                <input
-                  type="checkbox"
-                  checked={filters.inStock || false}
-                  onChange={(e) => handleFilterChange("inStock", e.target.checked || undefined)}
-                  className="mr-2"
-                />
-                <span className="text-concrete-300">Nur verfügbare</span>
-              </label>
-              <label className="flex cursor-pointer items-center">
-                <input
-                  type="checkbox"
-                  checked={filters.onSale || false}
-                  onChange={(e) => handleFilterChange("onSale", e.target.checked || undefined)}
-                  className="mr-2"
-                />
-                <span className="text-concrete-300">Im Angebot</span>
-              </label>
-            </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+
+        {/* Price Range */}
+        <div className="mb-6">
+          <h4 className="text-street-white mb-3 text-sm font-bold uppercase">Preis</h4>
+          <div className="flex gap-2">
+            <Input
+              type="number"
+              placeholder="Min"
+              value={filters.minPrice || ""}
+              onChange={(e) =>
+                handleFilterChange("minPrice", e.target.value ? Number(e.target.value) : undefined)
+              }
+              className="w-full"
+            />
+            <Input
+              type="number"
+              placeholder="Max"
+              value={filters.maxPrice || ""}
+              onChange={(e) =>
+                handleFilterChange("maxPrice", e.target.value ? Number(e.target.value) : undefined)
+              }
+              className="w-full"
+            />
+          </div>
+        </div>
+
+        {/* Sizes */}
+        <div className="mb-6">
+          <h4 className="text-street-white mb-3 text-sm font-bold uppercase">Größe</h4>
+          <div className="flex flex-wrap gap-2">
+            {SIZES.clothing.map((size) => (
+              <button
+                key={size}
+                onClick={() => handleSizeToggle(size)}
+                className={`border-2 px-3 py-2 text-sm font-semibold transition-colors ${
+                  filters.sizes?.includes(size)
+                    ? "border-street-red bg-street-red text-street-white"
+                    : "border-concrete-700 text-concrete-300 hover:border-street-red"
+                }`}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Colors */}
+        <div className="mb-6">
+          <h4 className="text-street-white mb-3 text-sm font-bold uppercase">Farbe</h4>
+          <div className="flex flex-wrap gap-2">
+            {COLORS.map((color) => (
+              <button
+                key={color.name}
+                onClick={() => handleColorToggle(color.name)}
+                className={`border-2 px-3 py-2 text-xs font-semibold transition-colors ${
+                  filters.colors?.includes(color.name)
+                    ? "border-street-red bg-street-red text-street-white"
+                    : "border-concrete-700 text-concrete-300 hover:border-street-red"
+                }`}
+                title={color.name}
+              >
+                {color.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Checkboxes */}
+        <div className="space-y-3">
+          <label className="flex cursor-pointer items-center">
+            <input
+              type="checkbox"
+              checked={filters.inStock || false}
+              onChange={(e) => handleFilterChange("inStock", e.target.checked || undefined)}
+              className="mr-2"
+            />
+            <span className="text-concrete-300">Nur verfügbare</span>
+          </label>
+          <label className="flex cursor-pointer items-center">
+            <input
+              type="checkbox"
+              checked={filters.onSale || false}
+              onChange={(e) => handleFilterChange("onSale", e.target.checked || undefined)}
+              className="mr-2"
+            />
+            <span className="text-concrete-300">Im Angebot</span>
+          </label>
+        </div>
+      </div>
 
       {/* Overlay for mobile */}
       {isOpen && (

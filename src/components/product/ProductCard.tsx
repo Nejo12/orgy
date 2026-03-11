@@ -40,6 +40,10 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
   };
 
   const slugValue = typeof product.slug === "string" ? product.slug : product.slug.current;
+  const activeImage = product.images[imageIndex];
+  const activeImageUrl = activeImage?.url || activeImage?.asset?.url;
+  const categoryName =
+    product.category && !("_ref" in product.category) ? product.category.name : undefined;
 
   return (
     <Link href={`/produkte/${slugValue}`}>
@@ -54,10 +58,10 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
           onMouseEnter={() => product.images.length > 1 && setImageIndex(1)}
           onMouseLeave={() => setImageIndex(0)}
         >
-          {product.images[imageIndex] && (
+          {activeImageUrl && (
             <Image
-              src={product.images[imageIndex].url}
-              alt={product.images[imageIndex].alt || product.name}
+              src={activeImageUrl}
+              alt={activeImage?.alt || product.name}
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-110"
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
@@ -120,9 +124,9 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
         {/* Product Info */}
         <div className="flex flex-1 flex-col p-4">
           {/* Category */}
-          {product.category && (
+          {categoryName && (
             <span className="text-concrete-400 mb-1 text-xs tracking-wider uppercase">
-              {product.category.name}
+              {categoryName}
             </span>
           )}
 

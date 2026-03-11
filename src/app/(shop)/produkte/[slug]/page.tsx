@@ -9,10 +9,22 @@ import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import ProductDetailClient from "./ProductDetailClient";
 
+type ProductCategory = NonNullable<Product["category"]>;
+type CategoryReference = Extract<ProductCategory, { _ref: string; _type: "reference" }>;
+type CategoryDocument = Exclude<ProductCategory, CategoryReference>;
+
 interface ProductPageProps {
   params: Promise<{
     slug: string;
   }>;
+}
+
+function isCategoryReference(category: Product["category"]): category is CategoryReference {
+  return Boolean(category && "_ref" in category);
+}
+
+function getCategorySlug(category: CategoryDocument): string {
+  return typeof category.slug === "string" ? category.slug : category.slug.current;
 }
 
 async function getProduct(slug: string): Promise<Product | null> {
@@ -43,7 +55,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const relatedProducts = await getRelatedProducts(product.category?.id, product.id);
+  const categoryId = isCategoryReference(product.category)
+    ? product.category._ref
+    : product.category?.id;
+  const category =
+    product.category && !isCategoryReference(product.category) ? product.category : undefined;
+  const relatedProducts = await getRelatedProducts(categoryId, product.id);
 
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
   const discountPercentage = hasDiscount
@@ -69,13 +86,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
             Produkte
           </Link>
           <ChevronRight size={16} className="text-concrete-600" />
-          {product.category && (
+          {category && (
             <>
               <Link
-                href={`/produkte?category=${product.category.slug}`}
+                href={`/produkte?category=${getCategorySlug(category)}`}
                 className="text-concrete-400 hover:text-street-white transition-colors"
               >
-                {product.category.name}
+                {category.name}
               </Link>
               <ChevronRight size={16} className="text-concrete-600" />
             </>
@@ -95,12 +112,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
           {/* Right: Product Info */}
           <div className="flex flex-col">
             {/* Category */}
-            {product.category && (
+            {category && (
               <Link
-                href={`/produkte?category=${product.category.slug}`}
+                href={`/produkte?category=${getCategorySlug(category)}`}
                 className="text-concrete-400 hover:text-street-red mb-2 inline-block text-sm tracking-wider uppercase transition-colors"
               >
-                {product.category.name}
+                {category.name}
               </Link>
             )}
 

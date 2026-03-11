@@ -10,13 +10,13 @@ export interface Product {
   _rev: string;
   id: string; // For backward compatibility
   name: string;
-  slug: string | { current: string; _type: 'slug' };
+  slug: string | { current: string; _type: "slug" };
   description?: string;
   shortDescription?: string;
   price: number;
   compareAtPrice?: number; // Original price for discounts
   images: ProductImage[];
-  category?: Category | { _ref: string; _type: 'reference' };
+  category?: Category | { _ref: string; _type: "reference" };
   variants?: ProductVariant[];
   featured: boolean;
   status: "active" | "draft" | "soldout";
@@ -28,10 +28,10 @@ export interface Product {
 
 export interface ProductImage {
   _key?: string;
-  _type?: 'image';
+  _type?: "image";
   asset?: {
     _ref: string;
-    _type: 'reference';
+    _type: "reference";
     url?: string;
   };
   url?: string; // For backward compatibility
@@ -54,15 +54,15 @@ export interface ProductVariant {
 
 export interface Category {
   _id?: string;
-  _type?: 'category';
+  _type?: "category";
   id: string;
   name: string;
-  slug: string | { current: string; _type: 'slug' };
+  slug: string | { current: string; _type: "slug" };
   description?: string;
   image?: ProductImage;
   parent?: {
     _ref?: string;
-    _type?: 'reference';
+    _type?: "reference";
     id?: string;
     name?: string;
     slug?: string;

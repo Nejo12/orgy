@@ -5,7 +5,7 @@
  * - Easing: cubic-bezier(0.4, 0.0, 0.2, 1) for sophisticated motion
  */
 
-import { Variants } from 'framer-motion';
+import { Variants } from "framer-motion";
 
 // Custom easing for smooth, elegant animations
 export const smoothEasing = [0.4, 0.0, 0.2, 1] as const;
@@ -79,7 +79,7 @@ export const fadeUp: Variants = {
 // Slide animations
 export const slideInFromRight: Variants = {
   initial: {
-    x: '100%',
+    x: "100%",
     opacity: 0,
   },
   animate: {
@@ -91,7 +91,7 @@ export const slideInFromRight: Variants = {
     },
   },
   exit: {
-    x: '100%',
+    x: "100%",
     opacity: 0,
     transition: {
       duration: 0.3,
@@ -102,7 +102,7 @@ export const slideInFromRight: Variants = {
 
 export const slideInFromLeft: Variants = {
   initial: {
-    x: '-100%',
+    x: "-100%",
     opacity: 0,
   },
   animate: {
@@ -114,7 +114,7 @@ export const slideInFromLeft: Variants = {
     },
   },
   exit: {
-    x: '-100%',
+    x: "-100%",
     opacity: 0,
     transition: {
       duration: 0.3,
@@ -203,11 +203,11 @@ export const staggerItem: Variants = {
 export const backdropVariants: Variants = {
   initial: {
     opacity: 0,
-    backdropFilter: 'blur(0px)',
+    backdropFilter: "blur(0px)",
   },
   animate: {
     opacity: 1,
-    backdropFilter: 'blur(4px)',
+    backdropFilter: "blur(4px)",
     transition: {
       duration: 0.3,
       ease: smoothEasing,
@@ -215,7 +215,7 @@ export const backdropVariants: Variants = {
   },
   exit: {
     opacity: 0,
-    backdropFilter: 'blur(0px)',
+    backdropFilter: "blur(0px)",
     transition: {
       duration: 0.2,
       ease: smoothEasing,
@@ -263,7 +263,7 @@ export const checkmarkVariants: Variants = {
     scale: 1,
     opacity: 1,
     transition: {
-      type: 'spring',
+      type: "spring",
       stiffness: 200,
       damping: 15,
     },
@@ -272,14 +272,12 @@ export const checkmarkVariants: Variants = {
 
 // Utility function to check if user prefers reduced motion
 export const shouldReduceMotion = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 };
 
 // Helper to create variants that respect user's motion preferences
-export const createResponsiveVariants = (
-  variants: Variants
-): Variants => {
+export const createResponsiveVariants = (variants: Variants): Variants => {
   if (shouldReduceMotion()) {
     // Return instant transitions if user prefers reduced motion
     return Object.keys(variants).reduce((acc, key) => {

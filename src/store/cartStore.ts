@@ -1,9 +1,9 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { CartState, CartItem, Product, ProductVariant } from '@/types';
-import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_COST, VAT_RATE } from '@/lib/constants';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import type { CartState, CartItem, Product, ProductVariant } from "@/types";
+import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_COST, VAT_RATE } from "@/lib/constants";
 
-const CART_STORAGE_KEY = 'streetshop-cart';
+const CART_STORAGE_KEY = "streetshop-cart";
 
 // Helper to calculate item price
 const calculateItemPrice = (item: CartItem): number => {
@@ -16,9 +16,7 @@ const findCartItem = (
   productId: string,
   variantId?: string
 ): CartItem | undefined => {
-  return items.find(
-    (item) => item.productId === productId && item.variantId === variantId
-  );
+  return items.find((item) => item.productId === productId && item.variantId === variantId);
 };
 
 export const useCartStore = create<CartState>()(
@@ -40,7 +38,8 @@ export const useCartStore = create<CartState>()(
         const subtotal = items.reduce((sum, item) => sum + calculateItemPrice(item), 0);
 
         // No shipping for empty cart
-        const shipping = subtotal === 0 ? 0 : (subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST);
+        const shipping =
+          subtotal === 0 ? 0 : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
         const discountAmount = discount;
         const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
         const tax = subtotalAfterDiscount * VAT_RATE;
@@ -74,18 +73,23 @@ export const useCartStore = create<CartState>()(
             productId: product._id,
             variantId: variant?.sku,
             name: product.name,
-            slug: typeof product.slug === 'string' ? product.slug : product.slug.current,
+            slug: typeof product.slug === "string" ? product.slug : product.slug.current,
             price: product.price,
             quantity,
-            image: product.images[0]?.asset ? {
-              url: product.images[0].asset.url || '',
-              alt: product.images[0].alt || product.name,
-            } : undefined,
-            variant: variant && variant.sku ? {
-              size: variant.size,
-              color: variant.color,
-              sku: variant.sku,
-            } : undefined,
+            image: product.images[0]?.asset
+              ? {
+                  url: product.images[0].asset.url || "",
+                  alt: product.images[0].alt || product.name,
+                }
+              : undefined,
+            variant:
+              variant && variant.sku
+                ? {
+                    size: variant.size,
+                    color: variant.color,
+                    sku: variant.sku,
+                  }
+                : undefined,
           };
 
           set({ items: [...items, newItem] });
@@ -150,11 +154,11 @@ export const useCartStore = create<CartState>()(
       },
 
       // Apply discount code
-      applyDiscountCode: (code: { code: string; type: 'percentage' | 'fixed'; value: number }) => {
+      applyDiscountCode: (code: { code: string; type: "percentage" | "fixed"; value: number }) => {
         const { subtotal } = get();
         let discountAmount = 0;
 
-        if (code.type === 'percentage') {
+        if (code.type === "percentage") {
           discountAmount = subtotal * (code.value / 100);
         } else {
           discountAmount = code.value;
