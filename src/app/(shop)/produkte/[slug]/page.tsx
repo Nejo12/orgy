@@ -21,9 +21,13 @@ async function getProduct(slug: string): Promise<Product | null> {
 }
 
 async function getRelatedProducts(
-  categoryId: string,
+  categoryId: string | undefined,
   currentProductId: string
 ): Promise<Product[]> {
+  if (!categoryId) {
+    return [];
+  }
+
   const products = await client.fetch<Product[]>(relatedProductsQuery, {
     categoryId,
     currentProductId,
@@ -39,7 +43,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const relatedProducts = await getRelatedProducts(product.category.id, product.id);
+  const relatedProducts = await getRelatedProducts(product.category?.id, product.id);
 
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
   const discountPercentage = hasDiscount
@@ -144,7 +148,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             {/* Variant Selector, Quantity, and Add to Cart */}
             <ProductDetailClient
-              variants={product.variants}
+              variants={product.variants ?? []}
               totalStock={totalStock}
               isOutOfStock={isOutOfStock}
             />

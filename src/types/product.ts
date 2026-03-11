@@ -5,33 +5,33 @@
 export interface Product {
   id: string;
   name: string;
-  slug: { current: string } | string; // Sanity returns {current: string}, but we can normalize to string
-  description: string;
+  slug: string | { current: string };
+  description?: string;
   shortDescription?: string;
   price: number;
   compareAtPrice?: number; // Original price for discounts
   images: ProductImage[];
-  category: Category;
-  variants: ProductVariant[];
+  category?: Category;
+  variants?: ProductVariant[];
   featured: boolean;
   status: "active" | "draft" | "soldout";
   tags?: string[];
   seo?: SEO;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ProductImage {
   url: string;
-  alt: string;
-  width: number;
-  height: number;
+  alt?: string;
+  width?: number;
+  height?: number;
   lqip?: string; // Low quality image placeholder
 }
 
 export interface ProductVariant {
-  id: string;
-  sku: string;
+  id?: string;
+  sku?: string;
   size?: string;
   color?: string;
   stock: number;
@@ -45,7 +45,11 @@ export interface Category {
   slug: string;
   description?: string;
   image?: ProductImage;
-  parent?: string;
+  parent?: {
+    id: string;
+    name: string;
+    slug: string;
+  };
   order?: number;
 }
 

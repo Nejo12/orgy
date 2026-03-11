@@ -3,111 +3,120 @@ import { groq } from "next-sanity";
 // Get all products
 export const productsQuery = groq`
   *[_type == "product" && status == "active"] | order(_createdAt desc) {
-    _id,
+    "id": _id,
     name,
-    slug,
-    "images": images[]{
-      asset->{
-        _id,
-        url
-      },
-      alt
+    "slug": slug.current,
+    "images": coalesce(images, [])[]{
+      "url": asset->url,
+      "alt": alt
     },
     price,
     compareAtPrice,
     shortDescription,
-    category->{
-      _id,
+    "category": category->{
+      "id": _id,
       name,
-      slug
+      "slug": slug.current
     },
-    variants,
+    "variants": coalesce(variants, [])[]{
+      "id": coalesce(_key, sku),
+      size,
+      color,
+      sku,
+      stock,
+      barcode
+    },
     featured,
     status,
-    tags
+    "tags": coalesce(tags, [])
   }
 `;
 
 // Get single product by slug
 export const productQuery = groq`
   *[_type == "product" && slug.current == $slug][0] {
-    _id,
+    "id": _id,
     name,
-    slug,
-    "images": images[]{
-      asset->{
-        _id,
-        url
-      },
-      alt
+    "slug": slug.current,
+    "images": coalesce(images, [])[]{
+      "url": asset->url,
+      "alt": alt
     },
     price,
     compareAtPrice,
     shortDescription,
-    description,
-    category->{
-      _id,
+    "description": coalesce(pt::text(description), ""),
+    "category": category->{
+      "id": _id,
       name,
-      slug
+      "slug": slug.current
     },
-    variants,
+    "variants": coalesce(variants, [])[]{
+      "id": coalesce(_key, sku),
+      size,
+      color,
+      sku,
+      stock,
+      barcode
+    },
     featured,
     status,
-    tags,
+    "tags": coalesce(tags, []),
     seo,
-    _createdAt,
-    _updatedAt
+    "createdAt": _createdAt,
+    "updatedAt": _updatedAt
   }
 `;
 
 // Get products by category
 export const productsByCategoryQuery = groq`
   *[_type == "product" && status == "active" && category->slug.current == $category] | order(_createdAt desc) {
-    _id,
+    "id": _id,
     name,
-    slug,
-    "images": images[]{
-      asset->{
-        _id,
-        url
-      },
-      alt
+    "slug": slug.current,
+    "images": coalesce(images, [])[]{
+      "url": asset->url,
+      "alt": alt
     },
     price,
     compareAtPrice,
     shortDescription,
-    category->{
-      _id,
+    "category": category->{
+      "id": _id,
       name,
-      slug
+      "slug": slug.current
     },
-    variants,
+    "variants": coalesce(variants, [])[]{
+      "id": coalesce(_key, sku),
+      size,
+      color,
+      sku,
+      stock,
+      barcode
+    },
     featured,
     status,
-    tags
+    "tags": coalesce(tags, [])
   }
 `;
 
 // Get featured products
 export const featuredProductsQuery = groq`
   *[_type == "product" && status == "active" && featured == true] | order(_createdAt desc) [0...8] {
-    _id,
+    "id": _id,
     name,
-    slug,
-    "images": images[]{
-      asset->{
-        _id,
-        url
-      },
-      alt
+    "slug": slug.current,
+    "images": coalesce(images, [])[]{
+      "url": asset->url,
+      "alt": alt
     },
     price,
     compareAtPrice,
     shortDescription,
-    category->{
-      _id,
+    "category": category->{
+      "id": _id,
       name,
-      slug
+      "slug": slug.current
     }
   }
 `;
@@ -115,21 +124,18 @@ export const featuredProductsQuery = groq`
 // Get all categories
 export const categoriesQuery = groq`
   *[_type == "category"] | order(order asc) {
-    _id,
+    "id": _id,
     name,
-    slug,
+    "slug": slug.current,
     description,
     "image": image{
-      asset->{
-        _id,
-        url
-      },
-      alt
+      "url": asset->url,
+      "alt": alt
     },
-    parent->{
-      _id,
+    "parent": parent->{
+      "id": _id,
       name,
-      slug
+      "slug": slug.current
     },
     order
   }
@@ -138,21 +144,18 @@ export const categoriesQuery = groq`
 // Get single category by slug
 export const categoryQuery = groq`
   *[_type == "category" && slug.current == $slug][0] {
-    _id,
+    "id": _id,
     name,
-    slug,
+    "slug": slug.current,
     description,
     "image": image{
-      asset->{
-        _id,
-        url
-      },
-      alt
+      "url": asset->url,
+      "alt": alt
     },
-    parent->{
-      _id,
+    "parent": parent->{
+      "id": _id,
       name,
-      slug
+      "slug": slug.current
     }
   }
 `;
@@ -160,59 +163,49 @@ export const categoryQuery = groq`
 // Get homepage content
 export const homepageQuery = groq`
   *[_type == "homepage"][0] {
-    _id,
-    "heroSlides": heroSlides[]{
+    "id": _id,
+    "heroSlides": coalesce(heroSlides, [])[]{
       "image": image{
-        asset->{
-          _id,
-          url
-        }
+        "url": asset->url,
+        "alt": alt
       },
       title,
       subtitle,
       ctaText,
       ctaLink
     },
-    "featuredCategories": featuredCategories[]->{
-      _id,
+    "featuredCategories": coalesce(featuredCategories, [])[]->{
+      "id": _id,
       name,
-      slug,
+      "slug": slug.current,
       "image": image{
-        asset->{
-          _id,
-          url
-        },
-        alt
+        "url": asset->url,
+        "alt": alt
       }
     },
-    "featuredProducts": featuredProducts[]->{
-      _id,
+    "featuredProducts": coalesce(featuredProducts, [])[]->{
+      "id": _id,
       name,
-      slug,
-      "images": images[]{
-        asset->{
-          _id,
-          url
-        },
-        alt
+      "slug": slug.current,
+      "images": coalesce(images, [])[]{
+        "url": asset->url,
+        "alt": alt
       },
       price,
       compareAtPrice,
       shortDescription,
-      category->{
-        _id,
+      "category": category->{
+        "id": _id,
         name,
-        slug
+        "slug": slug.current
       }
     },
     brandStory{
       title,
-      content,
+      "content": coalesce(pt::text(content), ""),
       "image": image{
-        asset->{
-          _id,
-          url
-        }
+        "url": asset->url,
+        "alt": alt
       },
       ctaText,
       ctaLink
@@ -223,13 +216,10 @@ export const homepageQuery = groq`
 // Get site settings
 export const settingsQuery = groq`
   *[_type == "settings"][0] {
-    _id,
+    "id": _id,
     siteName,
     "logo": logo{
-      asset->{
-        _id,
-        url
-      }
+      "url": asset->url
     },
     announcementBar{
       enabled,
@@ -247,25 +237,22 @@ export const searchProductsQuery = groq`
   *[_type == "product" && status == "active" && (
     name match $searchTerm ||
     shortDescription match $searchTerm ||
-    $searchTerm in tags
+    $searchTerm in coalesce(tags, [])
   )] | order(_createdAt desc) {
-    _id,
+    "id": _id,
     name,
-    slug,
-    "images": images[]{
-      asset->{
-        _id,
-        url
-      },
-      alt
+    "slug": slug.current,
+    "images": coalesce(images, [])[]{
+      "url": asset->url,
+      "alt": alt
     },
     price,
     compareAtPrice,
     shortDescription,
-    category->{
-      _id,
+    "category": category->{
+      "id": _id,
       name,
-      slug
+      "slug": slug.current
     }
   }
 `;
@@ -273,15 +260,12 @@ export const searchProductsQuery = groq`
 // Get related products (same category, exclude current product)
 export const relatedProductsQuery = groq`
   *[_type == "product" && status == "active" && category._ref == $categoryId && _id != $productId] | order(_createdAt desc) [0...4] {
-    _id,
+    "id": _id,
     name,
-    slug,
-    "images": images[]{
-      asset->{
-        _id,
-        url
-      },
-      alt
+    "slug": slug.current,
+    "images": coalesce(images, [])[]{
+      "url": asset->url,
+      "alt": alt
     },
     price,
     compareAtPrice,

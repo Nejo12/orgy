@@ -7,7 +7,7 @@ export default defineConfig({
   name: 'default',
   title: 'Streetshop.at',
 
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '',
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'w2pfqfz5',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
 
   plugins: [structureTool(), visionTool()],
@@ -17,4 +17,9 @@ export default defineConfig({
   },
 
   basePath: '/studio',
+
+  // Enable CORS and authentication
+  cors: {
+    allowCredentials: true,
+  },
 });

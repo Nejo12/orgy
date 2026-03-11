@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { ProductGrid, ProductFilters, ProductSortWrapper } from "@/components/product";
 import { client } from "@/lib/sanity/client";
-import { productsQuery } from "@/lib/sanity/queries";
 import { Product, ProductListingParams } from "@/types";
 
 interface ProductsPageProps {
@@ -22,11 +21,10 @@ interface ProductsPageProps {
 async function getProducts(params: ProductListingParams): Promise<Product[]> {
   const { filters, sort = "newest" } = params;
 
-  let query = productsQuery;
-  const queryParams: Record<string, any> = {};
+  const queryParams: Record<string, unknown> = {};
 
   // Build filter conditions
-  const conditions: string[] = ['status == "active"'];
+  const conditions: string[] = ['_type == "product"', 'status == "active"'];
 
   if (filters?.category) {
     conditions.push("category->slug.current == $category");
@@ -44,7 +42,7 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
   }
 
   if (filters?.inStock) {
-    conditions.push("count(variants[stock > 0]) > 0");
+    conditions.push("count(coalesce(variants, [])[stock > 0]) > 0");
   }
 
   if (filters?.onSale) {
@@ -56,36 +54,66 @@ async function getProducts(params: ProductListingParams): Promise<Product[]> {
     queryParams.tags = filters.tags;
   }
 
-  // Add filter conditions to query
-  if (conditions.length > 0) {
-    query = query.replace(
-      '*[_type == "product"]',
-      `*[_type == "product" && ${conditions.join(" && ")}]`
-    );
+  if (filters?.sizes && filters.sizes.length > 0) {
+    conditions.push("count(coalesce(variants, [])[size in $sizes && stock > 0]) > 0");
+    queryParams.sizes = filters.sizes;
   }
 
-  // Add sorting
-  let orderBy = "";
+  if (filters?.colors && filters.colors.length > 0) {
+    conditions.push("count(coalesce(variants, [])[color in $colors && stock > 0]) > 0");
+    queryParams.colors = filters.colors;
+  }
+
+  let orderBy = "_createdAt desc";
   switch (sort) {
     case "price-asc":
-      orderBy = "| order(price asc)";
+      orderBy = "price asc";
       break;
     case "price-desc":
-      orderBy = "| order(price desc)";
+      orderBy = "price desc";
       break;
     case "name-asc":
-      orderBy = "| order(name asc)";
+      orderBy = "name asc";
       break;
     case "name-desc":
-      orderBy = "| order(name desc)";
+      orderBy = "name desc";
       break;
     case "newest":
     default:
-      orderBy = "| order(_createdAt desc)";
+      orderBy = "_createdAt desc";
       break;
   }
 
-  query = query.replace("]", `]${orderBy}`);
+  const query = `*[
+    ${conditions.join(" && ")}
+  ] | order(${orderBy}) {
+    "id": _id,
+    name,
+    "slug": slug.current,
+    "images": coalesce(images, [])[]{
+      "url": asset->url,
+      "alt": alt
+    },
+    price,
+    compareAtPrice,
+    shortDescription,
+    "category": category->{
+      "id": _id,
+      name,
+      "slug": slug.current
+    },
+    "variants": coalesce(variants, [])[]{
+      "id": coalesce(_key, sku),
+      size,
+      color,
+      sku,
+      stock,
+      barcode
+    },
+    featured,
+    status,
+    "tags": coalesce(tags, [])
+  }`;
 
   const products = await client.fetch<Product[]>(query, queryParams);
   return products;

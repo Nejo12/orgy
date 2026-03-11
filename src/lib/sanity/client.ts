@@ -3,14 +3,25 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 
 type SanityImageSource = Parameters<ReturnType<typeof createImageUrlBuilder>["image"]>[0];
 
-// Sanity client configuration
+const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "";
+const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+const apiVersion = "2024-03-10";
+
+// Default read client for published content.
 export const client = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "",
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
-  apiVersion: "2024-03-10", // Use current date
-  useCdn: process.env.NODE_ENV === "production", // Use CDN in production
-  token: process.env.SANITY_API_TOKEN, // For write operations
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: process.env.NODE_ENV === "production",
 });
+
+// Authenticated client for draft/preview/write flows when needed.
+export const authenticatedClient = process.env.SANITY_API_TOKEN
+  ? client.withConfig({
+      token: process.env.SANITY_API_TOKEN,
+      useCdn: false,
+    })
+  : client;
 
 // Image URL builder
 const builder = createImageUrlBuilder(client);
