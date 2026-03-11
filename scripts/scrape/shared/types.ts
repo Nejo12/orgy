@@ -1,0 +1,143 @@
+export type LogLevel = "debug" | "info" | "warn" | "error";
+
+export interface ScrapeRunOptions {
+  sourceName: string;
+  baseUrl: string;
+  timeoutMs: number;
+  retries: number;
+  retryDelayMs: number;
+  concurrency: number;
+  userAgent: string;
+}
+
+export interface HttpRequestOptions {
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+  retries?: number;
+  retryDelayMs?: number;
+  userAgent?: string;
+}
+
+export interface HttpResponse<TBody> {
+  url: string;
+  status: number;
+  ok: boolean;
+  body: TBody;
+}
+
+export interface CategorySeed {
+  id: string;
+  slug: string;
+  url: string;
+  label?: string;
+}
+
+export interface CategoryListingProductRef {
+  position: number;
+  productUrl: string;
+  title?: string;
+  priceText?: string;
+}
+
+export interface RawCategoryPage {
+  sourceUrl: string;
+  categorySlug: string;
+  fetchedAt: string;
+  html: string;
+  products: CategoryListingProductRef[];
+}
+
+export interface RawProductPage {
+  sourceUrl: string;
+  fetchedAt: string;
+  html: string;
+  product?: {
+    title?: string;
+    slug?: string;
+    descriptionHtml?: string;
+    shortDescription?: string;
+    priceText?: string;
+    compareAtPriceText?: string;
+    imageUrls?: string[];
+    categoryName?: string;
+    tags?: string[];
+    variants?: Array<{
+      size?: string;
+      color?: string;
+      sku?: string;
+      stockText?: string;
+      stock?: number;
+    }>;
+  };
+}
+
+export interface TransformedSanityProduct {
+  _id: string;
+  _type: "product";
+  name: string;
+  slug: {
+    _type: "slug";
+    current: string;
+  };
+  categoryKey: string;
+  imageUrls: string[];
+  price: number;
+  compareAtPrice?: number;
+  shortDescription?: string;
+  descriptionText?: string;
+  variants?: Array<{
+    size?: string;
+    color?: string;
+    sku?: string;
+    stock: number;
+    barcode?: string;
+  }>;
+  featured: boolean;
+  status: "active" | "draft" | "soldout";
+  tags?: string[];
+}
+
+export interface PipelineManifest {
+  stage: "categories" | "products" | "transform" | "import";
+  generatedAt: string;
+  sourceName: string;
+  itemCount: number;
+  files: string[];
+  warnings: string[];
+}
+
+export interface Selectors {
+  listing: {
+    productCards: string;
+    productLinks: string;
+    title: string;
+    price: string;
+    nextPageLink: string;
+  };
+  product: {
+    title: string;
+    shortDescription: string;
+    description: string;
+    price: string;
+    compareAtPrice: string;
+    imageUrls: string;
+    category: string;
+    tags: string;
+    variantRows: string;
+  };
+}
+
+export const DATA_DIRECTORIES = {
+  raw: "data/raw",
+  transformed: "data/transformed",
+} as const;
+
+export const SCRAPER_DEFAULTS: ScrapeRunOptions = {
+  sourceName: "streetshop.at",
+  baseUrl: "https://streetshop.at",
+  timeoutMs: 15000,
+  retries: 2,
+  retryDelayMs: 800,
+  concurrency: 3,
+  userAgent: "streetshop-migration-bot/1.0 (+one-time-import)",
+};
