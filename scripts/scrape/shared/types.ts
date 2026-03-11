@@ -42,9 +42,36 @@ export interface CategoryListingProductRef {
 export interface RawCategoryPage {
   sourceUrl: string;
   categorySlug: string;
-  fetchedAt: string;
-  html: string;
+  pageUrl: string;
+  pageNumber: number;
   products: CategoryListingProductRef[];
+}
+
+export interface CategoryScrapeResult {
+  id: string;
+  slug: string;
+  url: string;
+  label: string;
+  status: "ok" | "partial" | "error";
+  pagesScraped: number;
+  productLinkCount: number;
+  pageUrls: string[];
+  warnings: string[];
+}
+
+export interface CategoriesOutput {
+  sourceName: string;
+  categories: CategoryScrapeResult[];
+}
+
+export interface ProductLinkOutputItem {
+  productUrl: string;
+  categorySlugs: string[];
+}
+
+export interface ProductLinksOutput {
+  sourceName: string;
+  links: ProductLinkOutputItem[];
 }
 
 export interface RawProductPage {
@@ -107,12 +134,20 @@ export interface PipelineManifest {
 }
 
 export interface Selectors {
+  categories: {
+    defaultSeeds: Array<{
+      id: string;
+      slug: string;
+      path: string;
+      label: string;
+    }>;
+  };
   listing: {
-    productCards: string;
-    productLinks: string;
-    title: string;
-    price: string;
-    nextPageLink: string;
+    productPathHints: string[];
+    categoryPathHints: string[];
+    excludedPathHints: string[];
+    paginationPathHints: string[];
+    labelRegexes: string[];
   };
   product: {
     title: string;

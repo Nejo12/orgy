@@ -41,6 +41,18 @@ export function toAbsoluteUrl(baseUrl: string, pathOrUrl: string): string {
   }
 }
 
+export function canonicalizeUrl(urlValue: string): string {
+  try {
+    const parsed = new URL(urlValue);
+    parsed.hash = "";
+    parsed.search = "";
+    parsed.pathname = parsed.pathname.replace(/\/+$/, "") || "/";
+    return parsed.toString();
+  } catch {
+    return urlValue.trim();
+  }
+}
+
 export function sanitizeFileName(value: string): string {
   return value.replace(/[^a-zA-Z0-9._-]/g, "_");
 }
@@ -68,4 +80,8 @@ function sortKeysRecursively(value: unknown): unknown {
 
 export function stableStringify(value: unknown, indent: number = 2): string {
   return JSON.stringify(sortKeysRecursively(value), null, indent);
+}
+
+export function sortedUnique(values: string[]): string[] {
+  return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
 }
