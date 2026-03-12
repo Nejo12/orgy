@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
@@ -10,6 +11,7 @@ export default function CartSummary() {
   const tax = useCartStore((state) => state.tax);
   const total = useCartStore((state) => state.total);
   const clearCart = useCartStore((state) => state.clearCart);
+  const closeCart = useCartStore((state) => state.closeCart);
 
   return (
     <section className="bg-concrete-900 mt-6 p-4" aria-label="Warenkorb Zusammenfassung">
@@ -33,7 +35,15 @@ export default function CartSummary() {
         <span className="text-street-white text-lg font-bold">{formatPrice(total)}</span>
       </div>
 
-      <Button type="button" variant="ghost" className="mt-4 w-full" onClick={clearCart}>
+      <Link
+        href="/cart"
+        onClick={closeCart}
+        className="border-concrete-700 text-street-white hover:border-street-red mt-4 block w-full border px-6 py-3 text-center text-sm font-bold uppercase transition-colors"
+      >
+        Zum Warenkorb
+      </Link>
+
+      <Button type="button" variant="ghost" className="mt-3 w-full" onClick={clearCart}>
         Warenkorb leeren
       </Button>
     </section>
