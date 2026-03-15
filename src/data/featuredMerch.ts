@@ -8,6 +8,7 @@ export interface FeaturedMerchProduct {
   supportingCopy: string;
   accent: "red" | "yellow" | "white";
   artwork: {
+    src: string;
     alt: string;
     overline: string;
     title: string;
@@ -39,7 +40,8 @@ export const featuredMerch: FeaturedMerchSectionData = {
         "Heavyweight black hoodie built around the latest single artwork and live-cycle mood.",
       accent: "red",
       artwork: {
-        alt: "Placeholder artwork for Neon Nachte Hoodie",
+        src: "/artist-assets/merch/neon-nachte-hoodie.jpg",
+        alt: "Black hoodie asset used for the Neon Nachte Hoodie merch card",
         overline: "Front + Back Print",
         title: "NEON",
         subtitle: "HOODIE",
@@ -56,7 +58,8 @@ export const featuredMerch: FeaturedMerchSectionData = {
         "A sharp tour-style tee tied to the live dates and crowd energy in the demo story.",
       accent: "yellow",
       artwork: {
-        alt: "Placeholder artwork for Gasometer Tee",
+        src: "/artist-assets/merch/gasometer-tee.png",
+        alt: "Black tee asset used for the Gasometer Tee merch card",
         overline: "Limited Venue Run",
         title: "GASO",
         subtitle: "TEE",
@@ -73,7 +76,8 @@ export const featuredMerch: FeaturedMerchSectionData = {
         "Minimal cap with aggressive branding, made to round out the drop without diluting it.",
       accent: "white",
       artwork: {
-        alt: "Placeholder artwork for Midnight Cap",
+        src: "/artist-assets/merch/midnight-cap.jpg",
+        alt: "Black basecap asset used for the Midnight Cap merch card",
         overline: "Embroidered Front",
         title: "MIDNIGHT",
         subtitle: "CAP",

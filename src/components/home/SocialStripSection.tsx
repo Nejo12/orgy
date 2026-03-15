@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { SocialAction, SocialFeedSectionData, SocialPost } from "@/data/socialFeed";
 import RevealInView from "./RevealInView";
@@ -64,7 +65,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
           {feed.posts.map((post) => (
             <article
               key={post.id}
-              className="border-concrete-800 bg-concrete-900/75 relative overflow-hidden border p-5 shadow-[0_28px_70px_rgba(0,0,0,0.24)] backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-white/15"
+              className="border-concrete-800 bg-concrete-900/75 group relative overflow-hidden border p-5 shadow-[0_28px_70px_rgba(0,0,0,0.24)] backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-white/15"
             >
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${accentClasses[post.accent]}`}
@@ -86,9 +87,17 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
                   </span>
                 </div>
 
-                <div className="border-concrete-800 mb-6 aspect-[4/5] border bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] p-4">
-                  <div className="flex h-full flex-col justify-between">
-                    <p className="text-concrete-500 text-xs tracking-[0.25em] uppercase">
+                <div className="border-concrete-800 relative mb-6 aspect-[4/5] overflow-hidden border">
+                  <Image
+                    src={post.image.src}
+                    alt={post.image.alt}
+                    fill
+                    sizes="(min-width: 1280px) 18rem, (min-width: 768px) 40vw, 100vw"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.04),rgba(8,8,8,0.16)_32%,rgba(8,8,8,0.82)_100%)]" />
+                  <div className="relative flex h-full flex-col justify-between p-4">
+                    <p className="text-concrete-300 text-xs tracking-[0.25em] uppercase">
                       @{post.platform.toLowerCase()} / demo
                     </p>
                     <div>

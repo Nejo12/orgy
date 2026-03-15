@@ -23,6 +23,10 @@ describe("FeaturedMerchSection", () => {
     expect(screen.getByText("Neon Nachte Hoodie")).toBeInTheDocument();
     expect(screen.getByText("Gasometer Tee")).toBeInTheDocument();
     expect(screen.getByText("Midnight Cap")).toBeInTheDocument();
+    expect(screen.getByAltText(/Neon Nachte Hoodie merch card/i)).toHaveAttribute(
+      "src",
+      "/artist-assets/merch/neon-nachte-hoodie.jpg"
+    );
   });
 
   it("renders merch actions and the section-level shop link", () => {

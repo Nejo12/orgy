@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { FeaturedRelease, ReleaseAction } from "@/data/featuredRelease";
 import RevealInView from "./RevealInView";
@@ -27,7 +28,15 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
           <div className="relative mx-auto w-full max-w-md">
             <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_34px_90px_rgba(0,0,0,0.58)] transition-transform duration-300 hover:-translate-y-1">
-              <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(227,30,36,0.26),transparent_38%,rgba(255,198,0,0.16)_100%)]" />
+              <Image
+                src={release.artwork.src ?? "/artist-assets/releases/featured-release-eros.jpg"}
+                alt={release.artwork.alt}
+                fill
+                sizes="(min-width: 1024px) 38rem, 92vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.1),rgba(8,8,8,0.28)_38%,rgba(8,8,8,0.82)_100%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(227,30,36,0.22),transparent_38%,rgba(255,198,0,0.14)_100%)]" />
               <div className="absolute inset-4 border border-white/10" />
               <div className="absolute inset-x-5 top-5 h-px bg-gradient-to-r from-transparent via-white/16 to-transparent" />
               <div className="absolute top-5 left-5">
@@ -37,17 +46,14 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
               </div>
               <div className="absolute right-5 bottom-5 h-24 w-24 rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(255,255,255,0.14),_rgba(255,255,255,0.02)_48%,_transparent_52%)]" />
 
-              <div
-                role="img"
-                aria-label={release.artwork.alt}
-                className="relative flex h-full flex-col justify-end"
-              >
-                <p className="text-concrete-500 mb-2 text-xs font-semibold tracking-[0.4em] uppercase">
-                  {release.format}
-                </p>
-                <div className="font-bebas text-street-white text-7xl leading-[0.88] uppercase md:text-8xl">
-                  <div>{release.artwork.placeholderTitle}</div>
-                  <div className="text-street-red">{release.artwork.placeholderSubtitle}</div>
+              <div className="relative flex h-full flex-col justify-end">
+                <div className="border-concrete-800 bg-street-black/60 max-w-[16rem] border p-4 backdrop-blur-sm">
+                  <p className="text-concrete-500 mb-2 text-xs font-semibold tracking-[0.4em] uppercase">
+                    {release.format}
+                  </p>
+                  <p className="font-bebas text-street-white text-4xl leading-[0.9] uppercase md:text-5xl">
+                    {release.title}
+                  </p>
                 </div>
               </div>
             </div>

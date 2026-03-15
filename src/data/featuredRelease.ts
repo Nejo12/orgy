@@ -30,7 +30,8 @@ export const featuredRelease: FeaturedRelease = {
   supportingCopy:
     "Der neue Release verbindet dunklen Druck, Hook-Momentum und die Bildwelt, die auch den Merch und die Live-Shows tragt. Genau der richtige Anker fur die Homepage.",
   artwork: {
-    alt: "Featured release artwork placeholder for Neon Nachte",
+    src: "/artist-assets/releases/featured-release-eros.jpg",
+    alt: "King Orgasmus One Eros release artwork used for the featured release block",
     stamp: "Latest Drop",
     placeholderTitle: "NEON",
     placeholderSubtitle: "NACHTE",

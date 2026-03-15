@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { FeaturedMerchProduct, FeaturedMerchSectionData } from "@/data/featuredMerch";
 import { formatPrice } from "@/lib/utils/format";
@@ -36,23 +37,26 @@ function MerchCard({
             featured ? "aspect-[4/5] p-6 md:p-8" : "aspect-[5/6] p-5"
           }`}
         >
+          <Image
+            src={product.artwork.src}
+            alt={product.artwork.alt}
+            fill
+            sizes={
+              featured ? "(min-width: 1280px) 34rem, 100vw" : "(min-width: 1280px) 20rem, 100vw"
+            }
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.06),rgba(8,8,8,0.22)_34%,rgba(8,8,8,0.82)_100%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.08),transparent_40%,rgba(255,255,255,0.02)_100%)]" />
           <div className="absolute inset-4 border border-white/10" />
           <div className="absolute right-4 bottom-4 h-[4.5rem] w-[4.5rem] rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(255,255,255,0.12),_rgba(255,255,255,0.02)_48%,_transparent_54%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
           <div className="relative flex h-full flex-col justify-between">
-            <p className="text-concrete-500 text-xs font-semibold tracking-[0.3em] uppercase">
+            <p className="text-concrete-300 text-xs font-semibold tracking-[0.3em] uppercase">
               {product.artwork.overline}
             </p>
-            <div>
-              <div
-                className={`font-bebas text-street-white leading-[0.88] uppercase ${
-                  featured ? "text-7xl md:text-8xl" : "text-5xl md:text-6xl"
-                }`}
-              >
-                <div>{product.artwork.title}</div>
-                <div className="text-street-red">{product.artwork.subtitle}</div>
-              </div>
-            </div>
+            <span className="bg-street-black/65 text-street-white inline-flex self-start px-3 py-2 text-[11px] font-semibold tracking-[0.3em] uppercase backdrop-blur-sm">
+              {product.artwork.title} {product.artwork.subtitle}
+            </span>
           </div>
         </div>
 

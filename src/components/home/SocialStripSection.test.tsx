@@ -23,6 +23,10 @@ describe("SocialStripSection", () => {
     expect(screen.getByText("Vienna soundcheck")).toBeInTheDocument();
     expect(screen.getByText("Gasometer crowd clip")).toBeInTheDocument();
     expect(screen.getByText("Neon Nachte in rotation")).toBeInTheDocument();
+    expect(screen.getByAltText(/Vienna soundcheck social card/i)).toHaveAttribute(
+      "src",
+      "/artist-assets/social/ig-backstage-reel.jpg"
+    );
   });
 
   it("renders the configured social CTAs", () => {

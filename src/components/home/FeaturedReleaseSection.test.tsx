@@ -17,6 +17,10 @@ describe("FeaturedReleaseSection", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Neon Nachte" })).toBeInTheDocument();
     expect(screen.getByText("Featured Release")).toBeInTheDocument();
     expect(screen.getByText(/dunklen Druck/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/Eros release artwork/i)).toHaveAttribute(
+      "src",
+      "/artist-assets/releases/featured-release-eros.jpg"
+    );
   });
 
   it("renders the configured release actions", () => {

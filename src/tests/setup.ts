@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom";
+import { createElement } from "react";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
@@ -30,6 +31,34 @@ vi.mock("next/navigation", () => ({
   useSearchParams() {
     return new URLSearchParams();
   },
+}));
+
+vi.mock("next/image", () => ({
+  default: ({
+    alt,
+    src,
+    fill: _fill,
+    priority: _priority,
+    placeholder: _placeholder,
+    blurDataURL: _blurDataURL,
+    sizes,
+    ...props
+  }: {
+    alt: string;
+    src: string | { src?: string };
+    fill?: boolean;
+    priority?: boolean;
+    placeholder?: string;
+    blurDataURL?: string;
+    sizes?: string;
+    [key: string]: unknown;
+  }) =>
+    createElement("img", {
+      alt,
+      src: typeof src === "string" ? src : (src?.src ?? ""),
+      sizes,
+      ...props,
+    }),
 }));
 
 if (typeof window !== "undefined") {
