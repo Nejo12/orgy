@@ -205,10 +205,77 @@ export const homepageQuery = groq`
       "content": coalesce(pt::text(content), ""),
       "image": image{
         "url": asset->url,
-        "alt": alt
+      "alt": alt
       },
       ctaText,
       ctaLink
+    },
+    demoHero{
+      eyebrow,
+      headline,
+      supportingCopy,
+      microCopy,
+      "actions": coalesce(actions, [])[]{
+        label,
+        href,
+        variant
+      },
+      "highlights": coalesce(highlights, [])[]{
+        label,
+        value
+      },
+      "featureCards": coalesce(featureCards, [])[]{
+        title,
+        subtitle,
+        accent
+      }
+    },
+    featuredReleaseSection{
+      id,
+      sectionLabel,
+      title,
+      format,
+      releaseNote,
+      supportingCopy,
+      artwork{
+        alt,
+        stamp,
+        placeholderTitle,
+        placeholderSubtitle
+      },
+      "actions": coalesce(actions, [])[]{
+        label,
+        href,
+        variant
+      }
+    },
+    "upcomingShowsSection": coalesce(upcomingShowsSection, [])[]{
+      id,
+      date{
+        iso,
+        day,
+        month,
+        weekday
+      },
+      city,
+      venue,
+      support,
+      cta{
+        label,
+        href,
+        kind,
+        tone
+      }
+    },
+    socialSection{
+      sectionLabel,
+      heading,
+      supportingCopy,
+      "actions": coalesce(actions, [])[]{
+        label,
+        href,
+        variant
+      }
     }
   }
 `;
