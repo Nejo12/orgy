@@ -1,11 +1,15 @@
 import {
   ArtistLegacySection,
+  DemoStorySection,
   FeaturedReleaseSection,
   FeaturedMerchSection,
+  HomeDemoFooter,
   HomeHeroSection,
   SocialStripSection,
   UpcomingShowsSection,
 } from "@/components/home";
+import { demoStory } from "@/data/demoStory";
+import { homepageFooter } from "@/data/homepageFooter";
 import { artistLegacy } from "@/data/artistLegacy";
 import { featuredMerch } from "@/data/featuredMerch";
 import { homepageContent } from "@/lib/homepage-content";
@@ -27,6 +31,8 @@ export default function HomePage() {
         <FeaturedReleaseSection release={homepageContent.featuredRelease} />
         <SocialStripSection feed={homepageContent.socialFeed} />
         <ArtistLegacySection legacy={artistLegacy} />
+        <DemoStorySection story={demoStory} />
+        <HomeDemoFooter footer={homepageFooter} />
       </div>
     </div>
   );
