@@ -22,19 +22,17 @@ function MerchCard({
   featured?: boolean;
 }) {
   return (
-    <article className="border-concrete-800 bg-concrete-900/80 group relative overflow-hidden border backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:scale-[1.01] hover:border-white/15 hover:shadow-[0_34px_90px_rgba(0,0,0,0.32)]">
+    <article className="border-concrete-800 bg-concrete-900/82 group relative overflow-hidden border shadow-[0_26px_72px_rgba(0,0,0,0.22)] backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:scale-[1.01] hover:border-white/15 hover:shadow-[0_42px_110px_rgba(0,0,0,0.34)]">
       <div
         className={`absolute inset-0 bg-gradient-to-br ${accentClasses[product.accent]}`}
         aria-hidden
       />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
-      <div className={`relative ${featured ? "p-6 md:p-8" : "p-5"}`}>
+      <div className={`relative ${featured ? "p-6 md:p-8" : "p-5 md:p-6"}`}>
         <div
-          role="img"
-          aria-label={product.artwork.alt}
-          className={`border-concrete-800 bg-street-black/70 relative overflow-hidden border transition-[transform,filter] duration-500 group-hover:scale-[1.015] group-hover:contrast-110 ${
-            featured ? "aspect-[4/5] p-6 md:p-8" : "aspect-[5/6] p-5"
+          className={`border-concrete-800 bg-street-black/74 relative overflow-hidden border transition-[transform,filter] duration-500 group-hover:scale-[1.015] group-hover:contrast-110 ${
+            featured ? "aspect-[4/5] p-6 md:p-8" : "aspect-[5/6] p-4 md:p-5"
           }`}
         >
           <Image
@@ -44,9 +42,11 @@ function MerchCard({
             sizes={
               featured ? "(min-width: 1280px) 34rem, 100vw" : "(min-width: 1280px) 20rem, 100vw"
             }
-            className="object-cover object-center"
+            className={`object-contain object-center transition-transform duration-500 group-hover:scale-[1.03] ${
+              featured ? "p-8 md:p-10" : "p-5 md:p-6"
+            }`}
           />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.06),rgba(8,8,8,0.22)_34%,rgba(8,8,8,0.82)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.08),_transparent_24%),linear-gradient(180deg,rgba(8,8,8,0.02),rgba(8,8,8,0.18)_34%,rgba(8,8,8,0.86)_100%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.08),transparent_40%,rgba(255,255,255,0.02)_100%)]" />
           <div className="absolute inset-4 border border-white/10" />
           <div className="absolute right-4 bottom-4 h-[4.5rem] w-[4.5rem] rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(255,255,255,0.12),_rgba(255,255,255,0.02)_48%,_transparent_54%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
@@ -66,14 +66,14 @@ function MerchCard({
           </p>
           <div className="mt-3 flex items-start justify-between gap-4">
             <div>
-              <h3 className="font-bebas text-street-white text-3xl leading-[0.92] uppercase md:text-4xl">
+              <h3 className="font-bebas text-street-white text-[2.2rem] leading-[0.9] uppercase md:text-[2.8rem]">
                 {product.name}
               </h3>
               <p className="text-concrete-300 mt-3 max-w-xl text-sm leading-relaxed md:text-base">
                 {product.supportingCopy}
               </p>
             </div>
-            <p className="font-bebas text-street-white shrink-0 text-3xl uppercase md:text-4xl">
+            <p className="font-bebas text-street-white shrink-0 text-[2.2rem] uppercase md:text-[2.7rem]">
               {formatPrice(product.price)}
             </p>
           </div>
@@ -81,7 +81,7 @@ function MerchCard({
           <div className="mt-5">
             <Link
               href={product.href}
-              className="bg-street-red text-street-white hover:bg-street-red/90 inline-flex min-w-[164px] items-center justify-center px-5 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[background-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(227,30,36,0.24)]"
+              className="border-street-red/90 bg-street-red text-street-white hover:bg-street-red/90 inline-flex min-w-[172px] items-center justify-center border px-6 py-4 text-[11px] font-bold tracking-[0.28em] uppercase transition-[background-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(227,30,36,0.24)]"
             >
               {product.ctaLabel}
             </Link>
@@ -103,7 +103,7 @@ export default function FeaturedMerchSection({ merch }: FeaturedMerchSectionProp
     <section
       id="featured-merch"
       aria-labelledby="featured-merch-heading"
-      className="bg-street-black relative scroll-mt-28 overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
+      className="bg-street-black relative scroll-mt-28 overflow-hidden border-t border-white/6 py-16 md:py-20"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_rgba(227,30,36,0.14),_transparent_34%),radial-gradient(circle_at_top_right,_rgba(255,198,0,0.08),_transparent_30%),linear-gradient(180deg,_rgba(18,18,18,0.94),_rgba(10,10,10,1))]" />
 
@@ -115,16 +115,16 @@ export default function FeaturedMerchSection({ merch }: FeaturedMerchSectionProp
             </p>
             <h2
               id="featured-merch-heading"
-              className="font-bebas text-street-white text-5xl leading-[0.9] uppercase md:text-6xl"
+              className="font-bebas text-street-white text-5xl leading-[0.88] uppercase md:text-[4.8rem]"
             >
               {merch.heading}
             </h2>
-            <p className="text-concrete-300 mt-4 max-w-[42rem] text-lg leading-relaxed">
+            <p className="text-concrete-300 mt-4 max-w-[40rem] text-lg leading-relaxed">
               {merch.supportingCopy}
             </p>
           </div>
 
-          <div className="border-concrete-800 bg-concrete-950/60 flex flex-col gap-4 border p-5 backdrop-blur-sm md:max-w-sm">
+          <div className="border-concrete-800 bg-concrete-950/66 flex flex-col gap-4 border px-5 py-5 shadow-[0_24px_70px_rgba(0,0,0,0.2)] backdrop-blur-sm md:max-w-sm">
             <p className="text-concrete-500 text-[11px] font-semibold tracking-[0.32em] uppercase">
               Curated Drop Layout
             </p>
@@ -134,14 +134,14 @@ export default function FeaturedMerchSection({ merch }: FeaturedMerchSectionProp
             </p>
             <Link
               href="/produkte"
-              className="border-concrete-700 text-street-white hover:border-street-red hover:text-street-red bg-street-black/30 inline-flex min-w-[188px] items-center justify-center border px-6 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[border-color,color,transform] duration-300 hover:-translate-y-0.5"
+              className="border-concrete-700 text-street-white bg-street-black/30 inline-flex min-w-[188px] items-center justify-center border px-6 py-4 text-[11px] font-bold tracking-[0.28em] uppercase transition-[border-color,color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/5"
             >
               Shop All Merch
             </Link>
           </div>
         </div>
 
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)]">
           <MerchCard product={leadProduct} featured />
           <div className="grid gap-5">
             {secondaryProducts.map((product) => (

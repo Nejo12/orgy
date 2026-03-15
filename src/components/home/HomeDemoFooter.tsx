@@ -6,7 +6,7 @@ interface HomeDemoFooterProps {
 
 export default function HomeDemoFooter({ footer }: HomeDemoFooterProps) {
   return (
-    <footer className="bg-street-black relative overflow-hidden border-t border-white/6 px-4 py-10 md:px-6 md:py-12">
+    <footer className="bg-street-black relative overflow-hidden border-t border-white/6 px-4 py-8 md:px-6 md:py-10">
       <div className="absolute inset-0 bg-[linear-gradient(180deg,_rgba(12,12,12,0.96),_rgba(8,8,8,1)),radial-gradient(circle_at_top,_rgba(255,255,255,0.04),_transparent_26%)]" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent" />
 
@@ -26,7 +26,7 @@ export default function HomeDemoFooter({ footer }: HomeDemoFooterProps) {
               <a
                 key={link.label}
                 href={link.href}
-                className="border-concrete-800 text-concrete-300 hover:border-street-red hover:text-street-white bg-concrete-950/62 inline-flex min-w-[120px] items-center justify-center border px-4 py-3 text-xs font-semibold tracking-[0.24em] uppercase transition-[border-color,color,transform] duration-300 hover:-translate-y-0.5"
+                className="border-concrete-800 text-concrete-300 hover:text-street-white bg-concrete-950/62 inline-flex min-w-[124px] items-center justify-center border px-4 py-3.5 text-[11px] font-semibold tracking-[0.28em] uppercase transition-[border-color,color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/18 hover:bg-white/5"
               >
                 {link.label}
               </a>

@@ -19,9 +19,11 @@ export default function HomePage() {
   return (
     <div className="bg-street-black relative min-h-screen overflow-hidden">
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.05),_transparent_18%),radial-gradient(circle_at_15%_10%,_rgba(227,30,36,0.16),_transparent_28%),radial-gradient(circle_at_85%_18%,_rgba(255,198,0,0.08),_transparent_24%),linear-gradient(180deg,_rgba(10,10,10,1),_rgba(14,14,14,0.98)_22%,_rgba(10,10,10,1)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.05),_transparent_16%),radial-gradient(circle_at_14%_8%,_rgba(227,30,36,0.16),_transparent_25%),radial-gradient(circle_at_86%_18%,_rgba(255,198,0,0.08),_transparent_22%),radial-gradient(circle_at_50%_64%,_rgba(255,255,255,0.03),_transparent_26%),linear-gradient(180deg,_rgba(10,10,10,1),_rgba(15,15,15,0.98)_18%,_rgba(12,12,12,1)_56%,_rgba(8,8,8,1)_100%)]"
         aria-hidden
       />
+      <div className="pointer-events-none absolute inset-x-0 top-[36rem] h-64 bg-[radial-gradient(circle,_rgba(227,30,36,0.08),_transparent_56%)] blur-3xl" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-[22rem] h-72 bg-[radial-gradient(circle,_rgba(255,198,0,0.06),_transparent_54%)] blur-3xl" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
       <div className="relative">

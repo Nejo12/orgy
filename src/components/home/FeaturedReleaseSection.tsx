@@ -9,10 +9,11 @@ interface FeaturedReleaseSectionProps {
 
 const actionClasses: Record<ReleaseAction["variant"], string> = {
   primary:
-    "bg-street-red text-street-white hover:bg-street-red/90 shadow-[0_12px_30px_rgba(227,30,36,0.2)]",
-  secondary: "bg-street-yellow text-street-black hover:bg-street-yellow/90",
+    "border-street-red/90 bg-street-red text-street-white hover:bg-street-red/90 shadow-[0_18px_42px_rgba(227,30,36,0.24)] border",
+  secondary:
+    "bg-street-yellow text-street-black hover:bg-street-yellow/90 shadow-[0_16px_36px_rgba(255,198,0,0.18)]",
   ghost:
-    "border-concrete-700 text-street-white hover:border-street-red hover:text-street-red border bg-street-black/30",
+    "border-concrete-700 text-street-white hover:border-white/20 hover:bg-white/5 border bg-street-black/30",
 };
 
 export default function FeaturedReleaseSection({ release }: FeaturedReleaseSectionProps) {
@@ -20,22 +21,22 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
     <section
       id="featured-release"
       aria-labelledby="featured-release-heading"
-      className="bg-concrete-950 relative scroll-mt-28 overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
+      className="bg-concrete-950 relative scroll-mt-28 overflow-hidden border-t border-white/6 py-16 md:py-20"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,198,0,0.08),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(227,30,36,0.16),_transparent_36%),linear-gradient(180deg,_rgba(24,24,24,0.96),_rgba(14,14,14,1))]" />
 
       <RevealInView className="relative container mx-auto px-4" delay={0.05}>
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_34px_90px_rgba(0,0,0,0.58)] transition-transform duration-300 hover:-translate-y-1">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
+          <div className="relative mx-auto w-full max-w-[29rem]">
+            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_38px_110px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-1">
               <Image
                 src={release.artwork.src ?? "/artist-assets/releases/featured-release-eros.jpg"}
                 alt={release.artwork.alt}
                 fill
                 sizes="(min-width: 1024px) 38rem, 92vw"
-                className="object-cover"
+                className="object-cover object-center"
               />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.1),rgba(8,8,8,0.28)_38%,rgba(8,8,8,0.82)_100%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.06),_transparent_26%),linear-gradient(180deg,rgba(8,8,8,0.08),rgba(8,8,8,0.24)_38%,rgba(8,8,8,0.84)_100%)]" />
               <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(227,30,36,0.22),transparent_38%,rgba(255,198,0,0.14)_100%)]" />
               <div className="absolute inset-4 border border-white/10" />
               <div className="absolute inset-x-5 top-5 h-px bg-gradient-to-r from-transparent via-white/16 to-transparent" />
@@ -47,7 +48,7 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
               <div className="absolute right-5 bottom-5 h-24 w-24 rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(255,255,255,0.14),_rgba(255,255,255,0.02)_48%,_transparent_52%)]" />
 
               <div className="relative flex h-full flex-col justify-end">
-                <div className="border-concrete-800 bg-street-black/60 max-w-[16rem] border p-4 backdrop-blur-sm">
+                <div className="border-concrete-800 bg-street-black/62 max-w-[17rem] border p-4 shadow-[0_18px_48px_rgba(0,0,0,0.24)] backdrop-blur-sm">
                   <p className="text-concrete-500 mb-2 text-xs font-semibold tracking-[0.4em] uppercase">
                     {release.format}
                   </p>
@@ -65,7 +66,7 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
             </p>
             <h2
               id="featured-release-heading"
-              className="font-bebas text-street-white text-5xl leading-[0.9] uppercase md:text-6xl"
+              className="font-bebas text-street-white text-5xl leading-[0.88] uppercase md:text-[4.8rem]"
             >
               {release.title}
             </h2>
@@ -77,7 +78,7 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
             </p>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="border-concrete-800 bg-street-black/45 border p-5">
+              <div className="border-concrete-800 bg-street-black/46 border px-5 py-5 shadow-[0_20px_56px_rgba(0,0,0,0.16)]">
                 <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
                   Positioning
                 </p>
@@ -85,7 +86,7 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
                   Music, merch, and visuals aligned
                 </p>
               </div>
-              <div className="border-concrete-800 bg-street-black/45 border p-5">
+              <div className="border-concrete-800 bg-street-black/46 border px-5 py-5 shadow-[0_20px_56px_rgba(0,0,0,0.16)]">
                 <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
                   Demo Role
                 </p>
@@ -100,7 +101,7 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
                 <Link
                   key={action.label}
                   href={action.href}
-                  className={`${actionClasses[action.variant]} inline-flex min-w-[184px] items-center justify-center px-6 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-0.5`}
+                  className={`${actionClasses[action.variant]} inline-flex min-w-[188px] items-center justify-center px-6 py-4 text-[11px] font-bold tracking-[0.28em] uppercase transition-[background-color,border-color,color,transform,box-shadow] duration-300 hover:-translate-y-0.5`}
                 >
                   {action.label}
                 </Link>
