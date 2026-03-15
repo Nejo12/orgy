@@ -1,4 +1,5 @@
-import { UpcomingShowsSection } from "@/components/home";
+import { FeaturedReleaseSection, UpcomingShowsSection } from "@/components/home";
+import { featuredRelease } from "@/data/featuredRelease";
 import { upcomingShows } from "@/data/upcomingShows";
 
 export default function HomePage() {
@@ -22,6 +23,7 @@ export default function HomePage() {
       </section>
 
       <UpcomingShowsSection shows={upcomingShows} />
+      <FeaturedReleaseSection release={featuredRelease} />
     </div>
   );
 }
