@@ -21,13 +21,13 @@ export default function UpcomingShowsSection({ content }: UpcomingShowsSectionPr
   return (
     <section
       aria-labelledby="upcoming-shows-heading"
-      className="bg-street-black relative overflow-hidden border-t border-white/6 py-20 md:py-24"
+      className="bg-street-black relative overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
       <div className="from-street-red/10 absolute inset-x-0 top-0 h-px bg-gradient-to-r via-white/40 to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(227,30,36,0.16),_transparent_38%),radial-gradient(circle_at_bottom_left,_rgba(250,250,250,0.06),_transparent_32%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(227,30,36,0.16),_transparent_38%),radial-gradient(circle_at_bottom_left,_rgba(250,250,250,0.06),_transparent_32%),linear-gradient(180deg,_rgba(12,12,12,0.96),_rgba(10,10,10,1))]" />
 
       <div className="relative container mx-auto px-4">
-        <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
               {content.sectionLabel}
@@ -43,7 +43,7 @@ export default function UpcomingShowsSection({ content }: UpcomingShowsSectionPr
             </p>
           </div>
 
-          <div className="border-concrete-800 bg-concrete-950/70 max-w-sm border px-5 py-4 backdrop-blur-sm">
+          <div className="border-concrete-800 bg-concrete-950/72 max-w-sm border px-5 py-4 shadow-[0_28px_80px_rgba(0,0,0,0.28)] backdrop-blur-sm">
             <p className="text-concrete-500 text-[11px] font-semibold tracking-[0.32em] uppercase">
               Editable Schedule Layer
             </p>
@@ -51,15 +51,16 @@ export default function UpcomingShowsSection({ content }: UpcomingShowsSectionPr
           </div>
         </div>
 
-        <div className="grid gap-5">
+        <div className="grid gap-4">
           {shows.map((show) => {
             const ctaClasses = ctaToneClasses[show.cta.tone];
 
             return (
               <article
                 key={show.id}
-                className="border-concrete-800 bg-concrete-900/70 grid gap-6 border p-6 backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/15 md:grid-cols-[auto_1fr_auto] md:items-center md:p-7"
+                className="border-concrete-800 bg-concrete-900/72 relative grid gap-6 border p-6 backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/15 md:grid-cols-[auto_1fr_auto] md:items-center md:p-7"
               >
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                 <div className="border-concrete-700 bg-street-black min-w-[92px] border px-4 py-3 text-center">
                   <time dateTime={show.date.iso} className="block">
                     <span className="text-street-red block text-xs font-semibold tracking-[0.35em] uppercase">
@@ -75,14 +76,21 @@ export default function UpcomingShowsSection({ content }: UpcomingShowsSectionPr
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-concrete-500 mb-2 text-xs font-semibold tracking-[0.35em] uppercase">
-                    {show.city}
-                  </p>
+                  <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
+                      {show.city}
+                    </p>
+                    <span className="text-concrete-600 text-[10px] tracking-[0.28em] uppercase">
+                      Live Event
+                    </span>
+                  </div>
                   <h3 className="font-bebas text-street-white text-3xl uppercase md:text-4xl">
                     {show.venue}
                   </h3>
                   {show.support && (
-                    <p className="text-concrete-300 mt-2 text-sm md:text-base">{show.support}</p>
+                    <p className="text-concrete-300 mt-2 max-w-2xl text-sm md:text-base">
+                      {show.support}
+                    </p>
                   )}
                 </div>
 

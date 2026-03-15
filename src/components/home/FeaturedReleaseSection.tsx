@@ -17,16 +17,17 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
   return (
     <section
       aria-labelledby="featured-release-heading"
-      className="bg-concrete-950 relative overflow-hidden border-t border-white/6 py-20 md:py-24"
+      className="bg-concrete-950 relative overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,198,0,0.08),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(227,30,36,0.16),_transparent_36%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,198,0,0.08),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(227,30,36,0.16),_transparent_36%),linear-gradient(180deg,_rgba(24,24,24,0.96),_rgba(14,14,14,1))]" />
 
       <div className="relative container mx-auto px-4">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
           <div className="relative mx-auto w-full max-w-md">
-            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_30px_80px_rgba(0,0,0,0.55)] transition-transform duration-300 hover:-translate-y-1">
+            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_34px_90px_rgba(0,0,0,0.58)] transition-transform duration-300 hover:-translate-y-1">
               <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(227,30,36,0.26),transparent_38%,rgba(255,198,0,0.16)_100%)]" />
               <div className="absolute inset-4 border border-white/10" />
+              <div className="absolute inset-x-5 top-5 h-px bg-gradient-to-r from-transparent via-white/16 to-transparent" />
               <div className="absolute top-5 left-5">
                 <span className="bg-street-yellow text-street-black inline-flex px-3 py-1 text-xs font-bold tracking-[0.3em] uppercase">
                   {release.artwork.stamp}
@@ -56,29 +57,31 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
             </p>
             <h2
               id="featured-release-heading"
-              className="font-bebas text-street-white text-5xl uppercase md:text-6xl"
+              className="font-bebas text-street-white text-5xl leading-[0.9] uppercase md:text-6xl"
             >
               {release.title}
             </h2>
             <p className="text-concrete-500 mt-3 text-sm tracking-[0.28em] uppercase">
               {release.releaseNote}
             </p>
-            <p className="text-concrete-300 mt-6 max-w-xl text-lg leading-relaxed">
+            <p className="text-concrete-300 mt-5 max-w-[41rem] text-lg leading-relaxed">
               {release.supportingCopy}
             </p>
 
-            <div className="border-concrete-800 mt-8 grid gap-4 border-t pt-6 sm:grid-cols-2">
-              <div>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <div className="border-concrete-800 bg-street-black/45 border p-5">
                 <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
                   Positioning
                 </p>
-                <p className="text-street-white mt-2 text-lg">Music, merch, and visuals aligned</p>
+                <p className="text-street-white mt-2 text-lg leading-snug">
+                  Music, merch, and visuals aligned
+                </p>
               </div>
-              <div>
+              <div className="border-concrete-800 bg-street-black/45 border p-5">
                 <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
                   Demo Role
                 </p>
-                <p className="text-street-white mt-2 text-lg">
+                <p className="text-street-white mt-2 text-lg leading-snug">
                   Turns the homepage into an active release cycle
                 </p>
               </div>

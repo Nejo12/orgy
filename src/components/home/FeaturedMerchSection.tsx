@@ -20,11 +20,12 @@ function MerchCard({
   featured?: boolean;
 }) {
   return (
-    <article className="border-concrete-800 bg-concrete-900/80 relative overflow-hidden border backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-white/15">
+    <article className="border-concrete-800 bg-concrete-900/80 group relative overflow-hidden border backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-white/15">
       <div
         className={`absolute inset-0 bg-gradient-to-br ${accentClasses[product.accent]}`}
         aria-hidden
       />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
       <div className={`relative ${featured ? "p-6 md:p-8" : "p-5"}`}>
         <div
@@ -36,6 +37,7 @@ function MerchCard({
         >
           <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.08),transparent_40%,rgba(255,255,255,0.02)_100%)]" />
           <div className="absolute inset-4 border border-white/10" />
+          <div className="absolute right-4 bottom-4 h-[4.5rem] w-[4.5rem] rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(255,255,255,0.12),_rgba(255,255,255,0.02)_48%,_transparent_54%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
           <div className="relative flex h-full flex-col justify-between">
             <p className="text-concrete-500 text-xs font-semibold tracking-[0.3em] uppercase">
               {product.artwork.overline}
@@ -59,14 +61,14 @@ function MerchCard({
           </p>
           <div className="mt-3 flex items-start justify-between gap-4">
             <div>
-              <h3 className="font-bebas text-street-white text-3xl uppercase md:text-4xl">
+              <h3 className="font-bebas text-street-white text-3xl leading-[0.92] uppercase md:text-4xl">
                 {product.name}
               </h3>
               <p className="text-concrete-300 mt-3 max-w-xl text-sm leading-relaxed md:text-base">
                 {product.supportingCopy}
               </p>
             </div>
-            <p className="font-bebas text-street-white text-3xl uppercase md:text-4xl">
+            <p className="font-bebas text-street-white shrink-0 text-3xl uppercase md:text-4xl">
               {formatPrice(product.price)}
             </p>
           </div>
@@ -95,31 +97,42 @@ export default function FeaturedMerchSection({ merch }: FeaturedMerchSectionProp
   return (
     <section
       aria-labelledby="featured-merch-heading"
-      className="bg-street-black relative overflow-hidden border-t border-white/6 py-20 md:py-24"
+      className="bg-street-black relative overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_rgba(227,30,36,0.14),_transparent_34%),radial-gradient(circle_at_top_right,_rgba(255,198,0,0.08),_transparent_30%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_rgba(227,30,36,0.14),_transparent_34%),radial-gradient(circle_at_top_right,_rgba(255,198,0,0.08),_transparent_30%),linear-gradient(180deg,_rgba(18,18,18,0.94),_rgba(10,10,10,1))]" />
 
       <div className="relative container mx-auto px-4">
-        <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
               {merch.sectionLabel}
             </p>
             <h2
               id="featured-merch-heading"
-              className="font-bebas text-street-white text-5xl uppercase md:text-6xl"
+              className="font-bebas text-street-white text-5xl leading-[0.9] uppercase md:text-6xl"
             >
               {merch.heading}
             </h2>
-            <p className="text-concrete-300 mt-4 text-lg leading-relaxed">{merch.supportingCopy}</p>
+            <p className="text-concrete-300 mt-4 max-w-[42rem] text-lg leading-relaxed">
+              {merch.supportingCopy}
+            </p>
           </div>
 
-          <Link
-            href="/produkte"
-            className="border-concrete-700 text-street-white hover:border-street-red hover:text-street-red bg-street-black/30 inline-flex min-w-[188px] items-center justify-center border px-6 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[border-color,color,transform] duration-300 hover:-translate-y-0.5"
-          >
-            Shop All Merch
-          </Link>
+          <div className="border-concrete-800 bg-concrete-950/60 flex flex-col gap-4 border p-5 backdrop-blur-sm md:max-w-sm">
+            <p className="text-concrete-500 text-[11px] font-semibold tracking-[0.32em] uppercase">
+              Curated Drop Layout
+            </p>
+            <p className="text-concrete-300 text-sm leading-relaxed">
+              A featured lead piece plus supporting products keeps the merch read closer to an
+              artist drop than a standard catalog.
+            </p>
+            <Link
+              href="/produkte"
+              className="border-concrete-700 text-street-white hover:border-street-red hover:text-street-red bg-street-black/30 inline-flex min-w-[188px] items-center justify-center border px-6 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[border-color,color,transform] duration-300 hover:-translate-y-0.5"
+            >
+              Shop All Merch
+            </Link>
+          </div>
         </div>
 
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">

@@ -23,12 +23,12 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
   return (
     <section
       aria-labelledby="social-strip-heading"
-      className="bg-street-black relative border-t border-white/6 py-20 md:py-24"
+      className="bg-street-black relative border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.05),_transparent_25%),linear-gradient(180deg,_rgba(20,20,20,0.94),_rgba(10,10,10,1))]" />
 
       <div className="relative container mx-auto px-4">
-        <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
               {feed.sectionLabel}
@@ -42,7 +42,10 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
             <p className="text-concrete-300 mt-4 text-lg leading-relaxed">{feed.supportingCopy}</p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:justify-end">
+          <div className="border-concrete-800 bg-concrete-950/60 flex flex-col gap-4 border p-5 backdrop-blur-sm md:max-w-md md:items-end">
+            <p className="text-concrete-500 self-start text-[11px] font-semibold tracking-[0.32em] uppercase">
+              Platform Links
+            </p>
             {feed.actions.map((action) => (
               <Link
                 key={action.label}
@@ -59,14 +62,15 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
           {feed.posts.map((post) => (
             <article
               key={post.id}
-              className="border-concrete-800 bg-concrete-900/75 relative overflow-hidden border p-5 backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-white/15"
+              className="border-concrete-800 bg-concrete-900/75 relative overflow-hidden border p-5 shadow-[0_28px_70px_rgba(0,0,0,0.24)] backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-white/15"
             >
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${accentClasses[post.accent]}`}
                 aria-hidden
               />
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
               <div className="relative">
-                <div className="mb-8 flex items-start justify-between gap-4">
+                <div className="mb-7 flex items-start justify-between gap-4">
                   <div>
                     <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
                       {post.platform}
@@ -86,7 +90,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
                       @{post.platform.toLowerCase()} / demo
                     </p>
                     <div>
-                      <h3 className="font-bebas text-street-white text-4xl leading-none uppercase">
+                      <h3 className="font-bebas text-street-white text-[2.6rem] leading-[0.9] uppercase">
                         {post.title}
                       </h3>
                       <p className="text-concrete-300 mt-3 text-sm leading-relaxed">
