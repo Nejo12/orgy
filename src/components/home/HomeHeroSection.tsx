@@ -30,25 +30,25 @@ export default function HomeHeroSection({ hero }: HomeHeroSectionProps) {
       <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent" />
 
       <RevealInView className="relative container mx-auto">
-        <div className="grid min-h-[74vh] items-center gap-12 xl:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] xl:gap-16">
-          <div className="max-w-[58rem] pt-8 md:pt-10">
+        <div className="grid min-h-[80vh] items-center gap-12 xl:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] xl:gap-16">
+          <div className="max-w-[58rem] pt-10 md:pt-12">
             <span className="border-concrete-800 bg-street-black/55 text-concrete-300 inline-flex items-center gap-3 border px-4 py-2 text-[11px] font-semibold tracking-[0.34em] uppercase shadow-[0_20px_50px_rgba(0,0,0,0.25)] backdrop-blur-sm">
               <span className="bg-street-red h-2 w-2 rounded-full" />
               {hero.eyebrow}
             </span>
-            <h1 className="font-bebas text-street-white mt-6 max-w-5xl text-[4.5rem] leading-[0.8] uppercase sm:text-[5.9rem] md:text-[7rem] xl:text-[9.2rem]">
+            <h1 className="font-bebas text-street-white mt-7 max-w-5xl text-[4.5rem] leading-[0.8] uppercase sm:text-[5.9rem] md:text-[7rem] xl:text-[9.2rem]">
               {hero.headline}
             </h1>
-            <p className="text-concrete-300 mt-5 max-w-[38rem] text-[1.05rem] leading-relaxed md:text-[1.28rem] md:leading-relaxed">
+            <p className="text-concrete-300 mt-6 max-w-[38rem] text-[1.05rem] leading-relaxed md:text-[1.28rem] md:leading-relaxed">
               {hero.supportingCopy}
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
               {hero.actions.map((action) => (
                 <Link
                   key={action.label}
                   href={action.href}
-                  className={`${actionClasses[action.variant]} inline-flex min-w-[204px] items-center justify-center px-7 py-4 text-[11px] font-bold tracking-[0.28em] uppercase transition-[background-color,border-color,color,transform,box-shadow] duration-300 hover:-translate-y-0.5`}
+                  className={`${actionClasses[action.variant]} inline-flex min-w-[208px] items-center justify-center px-7 py-[1.05rem] text-[11px] font-bold tracking-[0.28em] uppercase transition-[background-color,border-color,color,transform,box-shadow] duration-300 hover:-translate-y-0.5`}
                 >
                   {action.label}
                 </Link>

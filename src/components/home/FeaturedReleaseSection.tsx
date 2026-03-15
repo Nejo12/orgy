@@ -27,16 +27,17 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
 
       <RevealInView className="relative container mx-auto px-4" delay={0.05}>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
-          <div className="relative mx-auto w-full max-w-[29rem]">
-            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_38px_110px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-1">
+          <div className="relative mx-auto w-full max-w-[31rem]">
+            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_42px_120px_rgba(0,0,0,0.62)] transition-transform duration-300 hover:-translate-y-1">
               <Image
                 src={release.artwork.src ?? "/artist-assets/releases/featured-release-eros.jpg"}
                 alt={release.artwork.alt}
                 fill
+                priority
                 sizes="(min-width: 1024px) 38rem, 92vw"
                 className="object-cover object-center"
               />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.06),_transparent_26%),linear-gradient(180deg,rgba(8,8,8,0.08),rgba(8,8,8,0.24)_38%,rgba(8,8,8,0.84)_100%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.08),_transparent_24%),radial-gradient(circle_at_bottom,_rgba(227,30,36,0.12),_transparent_32%),linear-gradient(180deg,rgba(8,8,8,0.08),rgba(8,8,8,0.22)_36%,rgba(8,8,8,0.84)_100%)]" />
               <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(227,30,36,0.22),transparent_38%,rgba(255,198,0,0.14)_100%)]" />
               <div className="absolute inset-4 border border-white/10" />
               <div className="absolute inset-x-5 top-5 h-px bg-gradient-to-r from-transparent via-white/16 to-transparent" />
@@ -48,8 +49,8 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
               <div className="absolute right-5 bottom-5 h-24 w-24 rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(255,255,255,0.14),_rgba(255,255,255,0.02)_48%,_transparent_52%)]" />
 
               <div className="relative flex h-full flex-col justify-end">
-                <div className="border-concrete-800 bg-street-black/62 max-w-[17rem] border p-4 shadow-[0_18px_48px_rgba(0,0,0,0.24)] backdrop-blur-sm">
-                  <p className="text-concrete-500 mb-2 text-xs font-semibold tracking-[0.4em] uppercase">
+                <div className="border-concrete-800 bg-street-black/64 max-w-[18rem] border p-4 shadow-[0_18px_48px_rgba(0,0,0,0.24)] backdrop-blur-sm">
+                  <p className="text-concrete-400 mb-2 text-xs font-semibold tracking-[0.4em] uppercase">
                     {release.format}
                   </p>
                   <p className="font-bebas text-street-white text-4xl leading-[0.9] uppercase md:text-5xl">

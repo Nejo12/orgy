@@ -96,7 +96,8 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
                     sizes="(min-width: 1280px) 18rem, (min-width: 768px) 40vw, 100vw"
                     className="object-cover object-center transition-[transform,filter] duration-500 group-hover:scale-[1.03] group-hover:brightness-110"
                   />
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.04),rgba(8,8,8,0.16)_32%,rgba(8,8,8,0.82)_100%)]" />
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.06),_transparent_24%),linear-gradient(180deg,rgba(8,8,8,0.04),rgba(8,8,8,0.16)_32%,rgba(8,8,8,0.82)_100%)]" />
+                  <div className="absolute inset-3 border border-white/10" />
                   <div className="relative flex h-full flex-col justify-between p-4">
                     <p className="text-concrete-300 text-xs tracking-[0.25em] uppercase">
                       @{post.platform.toLowerCase()} / demo

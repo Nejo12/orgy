@@ -32,7 +32,7 @@ function MerchCard({
       <div className={`relative ${featured ? "p-6 md:p-8" : "p-5 md:p-6"}`}>
         <div
           className={`border-concrete-800 bg-street-black/74 relative overflow-hidden border transition-[transform,filter] duration-500 group-hover:scale-[1.015] group-hover:contrast-110 ${
-            featured ? "aspect-[4/5] p-6 md:p-8" : "aspect-[5/6] p-4 md:p-5"
+            featured ? "aspect-[4/5] p-5 md:p-6" : "aspect-[5/6] p-3 md:p-4"
           }`}
         >
           <Image
@@ -42,16 +42,16 @@ function MerchCard({
             sizes={
               featured ? "(min-width: 1280px) 34rem, 100vw" : "(min-width: 1280px) 20rem, 100vw"
             }
-            className={`object-contain object-center transition-transform duration-500 group-hover:scale-[1.03] ${
-              featured ? "p-8 md:p-10" : "p-5 md:p-6"
+            className={`object-contain object-center transition-transform duration-500 group-hover:scale-[1.05] ${
+              featured ? "p-5 md:p-6" : "p-3 md:p-4"
             }`}
           />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.08),_transparent_24%),linear-gradient(180deg,rgba(8,8,8,0.02),rgba(8,8,8,0.18)_34%,rgba(8,8,8,0.86)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.08),_transparent_24%),radial-gradient(circle_at_bottom,_rgba(227,30,36,0.12),_transparent_34%),linear-gradient(180deg,rgba(8,8,8,0.02),rgba(8,8,8,0.18)_34%,rgba(8,8,8,0.86)_100%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.08),transparent_40%,rgba(255,255,255,0.02)_100%)]" />
           <div className="absolute inset-4 border border-white/10" />
           <div className="absolute right-4 bottom-4 h-[4.5rem] w-[4.5rem] rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(255,255,255,0.12),_rgba(255,255,255,0.02)_48%,_transparent_54%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
           <div className="relative flex h-full flex-col justify-between">
-            <p className="text-concrete-300 text-xs font-semibold tracking-[0.3em] uppercase">
+            <p className="text-concrete-200 text-xs font-semibold tracking-[0.3em] uppercase">
               {product.artwork.overline}
             </p>
             <span className="bg-street-black/65 text-street-white inline-flex self-start px-3 py-2 text-[11px] font-semibold tracking-[0.3em] uppercase backdrop-blur-sm">
@@ -60,16 +60,16 @@ function MerchCard({
           </div>
         </div>
 
-        <div className={featured ? "mt-6" : "mt-5"}>
+        <div className={featured ? "mt-6" : "mt-4"}>
           <p className="text-concrete-500 text-xs font-semibold tracking-[0.3em] uppercase">
             {product.dropLabel}
           </p>
-          <div className="mt-3 flex items-start justify-between gap-4">
+          <div className="mt-2.5 flex items-start justify-between gap-4">
             <div>
               <h3 className="font-bebas text-street-white text-[2.2rem] leading-[0.9] uppercase md:text-[2.8rem]">
                 {product.name}
               </h3>
-              <p className="text-concrete-300 mt-3 max-w-xl text-sm leading-relaxed md:text-base">
+              <p className="text-concrete-300 mt-2.5 max-w-xl text-sm leading-relaxed md:text-base">
                 {product.supportingCopy}
               </p>
             </div>
@@ -78,7 +78,7 @@ function MerchCard({
             </p>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-4">
             <Link
               href={product.href}
               className="border-street-red/90 bg-street-red text-street-white hover:bg-street-red/90 inline-flex min-w-[172px] items-center justify-center border px-6 py-4 text-[11px] font-bold tracking-[0.28em] uppercase transition-[background-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(227,30,36,0.24)]"
@@ -141,7 +141,7 @@ export default function FeaturedMerchSection({ merch }: FeaturedMerchSectionProp
           </div>
         </div>
 
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)]">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)]">
           <MerchCard product={leadProduct} featured />
           <div className="grid gap-5">
             {secondaryProducts.map((product) => (
