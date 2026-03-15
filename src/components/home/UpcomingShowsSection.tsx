@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { UpcomingShow, UpcomingShowsSectionData } from "@/data/upcomingShows";
+import RevealInView from "./RevealInView";
 
 interface UpcomingShowsSectionProps {
   content: UpcomingShowsSectionData;
@@ -20,13 +21,14 @@ export default function UpcomingShowsSection({ content }: UpcomingShowsSectionPr
 
   return (
     <section
+      id="upcoming-shows"
       aria-labelledby="upcoming-shows-heading"
-      className="bg-street-black relative overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
+      className="bg-street-black relative scroll-mt-28 overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
       <div className="from-street-red/10 absolute inset-x-0 top-0 h-px bg-gradient-to-r via-white/40 to-transparent" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(227,30,36,0.16),_transparent_38%),radial-gradient(circle_at_bottom_left,_rgba(250,250,250,0.06),_transparent_32%),linear-gradient(180deg,_rgba(12,12,12,0.96),_rgba(10,10,10,1))]" />
 
-      <div className="relative container mx-auto px-4">
+      <RevealInView className="relative container mx-auto px-4" delay={0.05}>
         <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
@@ -114,7 +116,7 @@ export default function UpcomingShowsSection({ content }: UpcomingShowsSectionPr
             );
           })}
         </div>
-      </div>
+      </RevealInView>
     </section>
   );
 }

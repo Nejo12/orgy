@@ -5,6 +5,7 @@ import {
   FeaturedMerchSection,
   HomeDemoFooter,
   HomeHeroSection,
+  HomeSectionNav,
   SocialStripSection,
   UpcomingShowsSection,
 } from "@/components/home";
@@ -25,6 +26,7 @@ export default function HomePage() {
 
       <div className="relative">
         <HomeHeroSection hero={homepageContent.hero} />
+        <HomeSectionNav />
 
         <FeaturedMerchSection merch={featuredMerch} />
         <UpcomingShowsSection content={homepageContent.upcomingShowsSection} />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { FeaturedRelease, ReleaseAction } from "@/data/featuredRelease";
+import RevealInView from "./RevealInView";
 
 interface FeaturedReleaseSectionProps {
   release: FeaturedRelease;
@@ -16,12 +17,13 @@ const actionClasses: Record<ReleaseAction["variant"], string> = {
 export default function FeaturedReleaseSection({ release }: FeaturedReleaseSectionProps) {
   return (
     <section
+      id="featured-release"
       aria-labelledby="featured-release-heading"
-      className="bg-concrete-950 relative overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
+      className="bg-concrete-950 relative scroll-mt-28 overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,198,0,0.08),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(227,30,36,0.16),_transparent_36%),linear-gradient(180deg,_rgba(24,24,24,0.96),_rgba(14,14,14,1))]" />
 
-      <div className="relative container mx-auto px-4">
+      <RevealInView className="relative container mx-auto px-4" delay={0.05}>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
           <div className="relative mx-auto w-full max-w-md">
             <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_34px_90px_rgba(0,0,0,0.58)] transition-transform duration-300 hover:-translate-y-1">
@@ -100,7 +102,7 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
             </div>
           </div>
         </div>
-      </div>
+      </RevealInView>
     </section>
   );
 }

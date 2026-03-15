@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { SocialAction, SocialFeedSectionData, SocialPost } from "@/data/socialFeed";
+import RevealInView from "./RevealInView";
 
 interface SocialStripSectionProps {
   feed: SocialFeedSectionData;
@@ -22,12 +23,13 @@ const accentClasses: Record<SocialPost["accent"], string> = {
 export default function SocialStripSection({ feed }: SocialStripSectionProps) {
   return (
     <section
+      id="social-strip"
       aria-labelledby="social-strip-heading"
-      className="bg-street-black relative border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
+      className="bg-street-black relative scroll-mt-28 border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.05),_transparent_25%),linear-gradient(180deg,_rgba(20,20,20,0.94),_rgba(10,10,10,1))]" />
 
-      <div className="relative container mx-auto px-4">
+      <RevealInView className="relative container mx-auto px-4" delay={0.06}>
         <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
@@ -122,7 +124,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
             </article>
           ))}
         </div>
-      </div>
+      </RevealInView>
     </section>
   );
 }

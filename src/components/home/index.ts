@@ -9,3 +9,5 @@ export { default as FeaturedReleaseSection } from "./FeaturedReleaseSection";
 export { default as SocialStripSection } from "./SocialStripSection";
 export { default as DemoStorySection } from "./DemoStorySection";
 export { default as HomeDemoFooter } from "./HomeDemoFooter";
+export { default as HomeSectionNav } from "./HomeSectionNav";
+export { default as RevealInView } from "./RevealInView";

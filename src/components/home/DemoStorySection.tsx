@@ -1,4 +1,5 @@
 import type { DemoStorySectionData } from "@/data/demoStory";
+import RevealInView from "./RevealInView";
 
 interface DemoStorySectionProps {
   story: DemoStorySectionData;
@@ -7,13 +8,14 @@ interface DemoStorySectionProps {
 export default function DemoStorySection({ story }: DemoStorySectionProps) {
   return (
     <section
+      id="demo-story"
       aria-labelledby="demo-story-heading"
-      className="bg-street-black relative overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
+      className="bg-street-black relative scroll-mt-28 overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,198,0,0.08),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(227,30,36,0.12),_transparent_34%),linear-gradient(180deg,_rgba(12,12,12,0.98),_rgba(8,8,8,1))]" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/14 to-transparent" />
 
-      <div className="relative container mx-auto px-4">
+      <RevealInView className="relative container mx-auto px-4" delay={0.08}>
         <div className="border-concrete-800 bg-concrete-950/68 relative overflow-hidden border px-6 py-8 shadow-[0_32px_100px_rgba(0,0,0,0.28)] backdrop-blur-sm md:px-8 md:py-10">
           <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.04),transparent_34%,rgba(227,30,36,0.08)_72%,rgba(255,198,0,0.05)_100%)]" />
           <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/18 to-transparent md:inset-x-8" />
@@ -44,7 +46,7 @@ export default function DemoStorySection({ story }: DemoStorySectionProps) {
             </div>
           </div>
         </div>
-      </div>
+      </RevealInView>
     </section>
   );
 }

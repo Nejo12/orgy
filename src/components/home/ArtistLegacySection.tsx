@@ -1,4 +1,5 @@
 import type { ArtistLegacySectionData } from "@/data/artistLegacy";
+import RevealInView from "./RevealInView";
 
 interface ArtistLegacySectionProps {
   legacy: ArtistLegacySectionData;
@@ -7,12 +8,13 @@ interface ArtistLegacySectionProps {
 export default function ArtistLegacySection({ legacy }: ArtistLegacySectionProps) {
   return (
     <section
+      id="artist-legacy"
       aria-labelledby="artist-legacy-heading"
-      className="bg-concrete-950 relative overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
+      className="bg-concrete-950 relative scroll-mt-28 overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(227,30,36,0.12),_transparent_32%),radial-gradient(circle_at_bottom_right,_rgba(255,198,0,0.08),_transparent_30%),linear-gradient(180deg,_rgba(18,18,18,0.96),_rgba(10,10,10,1))]" />
 
-      <div className="relative container mx-auto px-4">
+      <RevealInView className="relative container mx-auto px-4" delay={0.07}>
         <div className="grid gap-10 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:items-start xl:gap-14">
           <div className="max-w-2xl">
             <p className="text-street-yellow mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
@@ -63,7 +65,7 @@ export default function ArtistLegacySection({ legacy }: ArtistLegacySectionProps
             ))}
           </div>
         </div>
-      </div>
+      </RevealInView>
     </section>
   );
 }

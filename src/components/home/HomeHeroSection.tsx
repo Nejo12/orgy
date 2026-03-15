@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { HeroAction, HomeHeroData } from "@/data/homeHero";
+import RevealInView from "./RevealInView";
 
 interface HomeHeroSectionProps {
   hero: HomeHeroData;
@@ -19,13 +20,16 @@ const cardAccentClasses = {
 
 export default function HomeHeroSection({ hero }: HomeHeroSectionProps) {
   return (
-    <section className="relative overflow-hidden px-4 pt-6 pb-14 md:px-6 md:pt-10 md:pb-[4.5rem] xl:pb-20">
+    <section
+      id="home-hero"
+      className="relative scroll-mt-24 overflow-hidden px-4 pt-6 pb-14 md:px-6 md:pt-10 md:pb-[4.5rem] xl:pb-20"
+    >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(227,30,36,0.24),_transparent_30%),radial-gradient(circle_at_top_right,_rgba(255,198,0,0.12),_transparent_24%),linear-gradient(180deg,_rgba(10,10,10,0.84),_rgba(10,10,10,0.96)_44%,_rgba(10,10,10,1))]" />
       <div className="absolute inset-x-0 top-[20%] h-40 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.04),transparent)] blur-3xl" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent" />
 
-      <div className="relative container mx-auto">
+      <RevealInView className="relative container mx-auto">
         <div className="grid min-h-[78vh] items-center gap-10 xl:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] xl:gap-14">
           <div className="max-w-[56rem] pt-8 md:pt-12">
             <span className="border-concrete-800 bg-street-black/55 text-concrete-300 inline-flex items-center gap-3 border px-4 py-2 text-[11px] font-semibold tracking-[0.34em] uppercase shadow-[0_20px_50px_rgba(0,0,0,0.25)] backdrop-blur-sm">
@@ -127,7 +131,7 @@ export default function HomeHeroSection({ hero }: HomeHeroSectionProps) {
             </div>
           </div>
         </div>
-      </div>
+      </RevealInView>
     </section>
   );
 }

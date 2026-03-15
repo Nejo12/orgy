@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { FeaturedMerchProduct, FeaturedMerchSectionData } from "@/data/featuredMerch";
 import { formatPrice } from "@/lib/utils/format";
+import RevealInView from "./RevealInView";
 
 interface FeaturedMerchSectionProps {
   merch: FeaturedMerchSectionData;
@@ -20,7 +21,7 @@ function MerchCard({
   featured?: boolean;
 }) {
   return (
-    <article className="border-concrete-800 bg-concrete-900/80 group relative overflow-hidden border backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-white/15">
+    <article className="border-concrete-800 bg-concrete-900/80 group relative overflow-hidden border backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:scale-[1.01] hover:border-white/15 hover:shadow-[0_34px_90px_rgba(0,0,0,0.32)]">
       <div
         className={`absolute inset-0 bg-gradient-to-br ${accentClasses[product.accent]}`}
         aria-hidden
@@ -31,7 +32,7 @@ function MerchCard({
         <div
           role="img"
           aria-label={product.artwork.alt}
-          className={`border-concrete-800 bg-street-black/70 relative overflow-hidden border ${
+          className={`border-concrete-800 bg-street-black/70 relative overflow-hidden border transition-[transform,filter] duration-500 group-hover:scale-[1.015] group-hover:contrast-110 ${
             featured ? "aspect-[4/5] p-6 md:p-8" : "aspect-[5/6] p-5"
           }`}
         >
@@ -76,7 +77,7 @@ function MerchCard({
           <div className="mt-5">
             <Link
               href={product.href}
-              className="bg-street-red text-street-white hover:bg-street-red/90 inline-flex min-w-[164px] items-center justify-center px-5 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[background-color,transform] duration-300 hover:-translate-y-0.5"
+              className="bg-street-red text-street-white hover:bg-street-red/90 inline-flex min-w-[164px] items-center justify-center px-5 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[background-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(227,30,36,0.24)]"
             >
               {product.ctaLabel}
             </Link>
@@ -96,12 +97,13 @@ export default function FeaturedMerchSection({ merch }: FeaturedMerchSectionProp
 
   return (
     <section
+      id="featured-merch"
       aria-labelledby="featured-merch-heading"
-      className="bg-street-black relative overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
+      className="bg-street-black relative scroll-mt-28 overflow-hidden border-t border-white/6 py-[4.5rem] md:py-[5.5rem]"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_rgba(227,30,36,0.14),_transparent_34%),radial-gradient(circle_at_top_right,_rgba(255,198,0,0.08),_transparent_30%),linear-gradient(180deg,_rgba(18,18,18,0.94),_rgba(10,10,10,1))]" />
 
-      <div className="relative container mx-auto px-4">
+      <RevealInView className="relative container mx-auto px-4" delay={0.04}>
         <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
@@ -143,7 +145,7 @@ export default function FeaturedMerchSection({ merch }: FeaturedMerchSectionProp
             ))}
           </div>
         </div>
-      </div>
+      </RevealInView>
     </section>
   );
 }
