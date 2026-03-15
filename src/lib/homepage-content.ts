@@ -1,7 +1,12 @@
 import { featuredRelease, type FeaturedRelease, type ReleaseAction } from "@/data/featuredRelease";
 import { homeHero, type HeroAction, type HomeHeroData } from "@/data/homeHero";
+import { homepageDemoDocument } from "@/data/homepageDemoDocument";
 import { socialFeed, type SocialAction, type SocialFeedSectionData } from "@/data/socialFeed";
-import { upcomingShows, type UpcomingShow } from "@/data/upcomingShows";
+import {
+  upcomingShowsSection,
+  type UpcomingShow,
+  type UpcomingShowsSectionData,
+} from "@/data/upcomingShows";
 
 type HeroHighlight = HomeHeroData["highlights"][number];
 type HeroFeatureCard = HomeHeroData["featureCards"][number];
@@ -57,6 +62,14 @@ interface SanityUpcomingShow {
   cta?: SanityShowCta | null;
 }
 
+interface SanityUpcomingShowsSectionContent {
+  sectionLabel?: string | null;
+  heading?: string | null;
+  supportingCopy?: string | null;
+  scheduleNote?: string | null;
+  items?: Array<SanityUpcomingShow | null> | null;
+}
+
 interface SanitySocialSectionContent {
   sectionLabel?: string | null;
   heading?: string | null;
@@ -67,14 +80,14 @@ interface SanitySocialSectionContent {
 export interface SanityHomepageContent {
   demoHero?: SanityHeroContent | null;
   featuredReleaseSection?: SanityFeaturedReleaseContent | null;
-  upcomingShowsSection?: Array<SanityUpcomingShow | null> | null;
+  upcomingShowsSection?: SanityUpcomingShowsSectionContent | null;
   socialSection?: SanitySocialSectionContent | null;
 }
 
 export interface HomepageContent {
   hero: HomeHeroData;
   featuredRelease: FeaturedRelease;
-  upcomingShows: UpcomingShow[];
+  upcomingShowsSection: UpcomingShowsSectionData;
   socialFeed: SocialFeedSectionData;
 }
 
@@ -189,10 +202,10 @@ function buildFeaturedReleaseContent(
 }
 
 function buildUpcomingShowsContent(
-  shows?: SanityHomepageContent["upcomingShowsSection"]
-): UpcomingShow[] {
+  content?: SanityHomepageContent["upcomingShowsSection"]
+): UpcomingShowsSectionData {
   const nextShows =
-    shows?.reduce<UpcomingShow[]>((items, show) => {
+    content?.items?.reduce<UpcomingShow[]>((items, show) => {
       if (!show?.id || !show.city || !show.venue || !show.date?.iso || !show.cta?.label) {
         return items;
       }
@@ -223,7 +236,13 @@ function buildUpcomingShowsContent(
       return items;
     }, []) ?? [];
 
-  return nextShows.length > 0 ? nextShows : upcomingShows;
+  return {
+    sectionLabel: content?.sectionLabel ?? upcomingShowsSection.sectionLabel,
+    heading: content?.heading ?? upcomingShowsSection.heading,
+    supportingCopy: content?.supportingCopy ?? upcomingShowsSection.supportingCopy,
+    scheduleNote: content?.scheduleNote ?? upcomingShowsSection.scheduleNote,
+    shows: nextShows.length > 0 ? nextShows : upcomingShowsSection.shows,
+  };
 }
 
 function mergeSocialActions(actions?: SanitySocialSectionContent["actions"]): SocialAction[] {
@@ -261,9 +280,9 @@ export function buildHomepageContent(content?: SanityHomepageContent | null): Ho
   return {
     hero: buildHeroContent(content?.demoHero),
     featuredRelease: buildFeaturedReleaseContent(content?.featuredReleaseSection),
-    upcomingShows: buildUpcomingShowsContent(content?.upcomingShowsSection),
+    upcomingShowsSection: buildUpcomingShowsContent(content?.upcomingShowsSection),
     socialFeed: buildSocialFeedContent(content?.socialSection),
   };
 }
 
-export const homepageContent = buildHomepageContent();
+export const homepageContent = buildHomepageContent(homepageDemoDocument);

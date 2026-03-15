@@ -19,7 +19,8 @@ describe("homepageQuery demo content structure", () => {
   it("includes CMS-ready homepage fields for the demo storytelling sections", () => {
     expect(homepageQuery).toContain("demoHero{");
     expect(homepageQuery).toContain("featuredReleaseSection{");
-    expect(homepageQuery).toContain('"upcomingShowsSection": coalesce(upcomingShowsSection, [])[]');
+    expect(homepageQuery).toContain("upcomingShowsSection{");
+    expect(homepageQuery).toContain('"items": coalesce(items, [])[]');
     expect(homepageQuery).toContain("socialSection{");
   });
 });

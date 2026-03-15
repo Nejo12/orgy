@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import UpcomingShowsSection from "./UpcomingShowsSection";
-import { upcomingShows } from "@/data/upcomingShows";
+import { upcomingShowsSection } from "@/data/upcomingShows";
 
 vi.mock("next/link", () => ({
   default: ({ children, href }: { children: ReactNode; href: string }) => (
@@ -12,7 +12,7 @@ vi.mock("next/link", () => ({
 
 describe("UpcomingShowsSection", () => {
   it("renders the heading and all demo shows", () => {
-    render(<UpcomingShowsSection shows={upcomingShows} />);
+    render(<UpcomingShowsSection content={upcomingShowsSection} />);
 
     expect(
       screen.getByRole("heading", {
@@ -23,10 +23,11 @@ describe("UpcomingShowsSection", () => {
     expect(screen.getByText("Gasometer")).toBeInTheDocument();
     expect(screen.getByText("Posthof")).toBeInTheDocument();
     expect(screen.getByText("Orpheum Extra")).toBeInTheDocument();
+    expect(screen.getByText(/Editable Schedule Layer/i)).toBeInTheDocument();
   });
 
   it("renders ticket links and status badges from structured demo data", () => {
-    render(<UpcomingShowsSection shows={upcomingShows} />);
+    render(<UpcomingShowsSection content={upcomingShowsSection} />);
 
     expect(screen.getByRole("link", { name: "Tickets" })).toHaveAttribute("href", "#tickets-wien");
     expect(screen.getByRole("link", { name: "Fast ausverkauft" })).toHaveAttribute(

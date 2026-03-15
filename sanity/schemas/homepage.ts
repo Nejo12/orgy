@@ -347,102 +347,130 @@ export default defineType({
     defineField({
       name: "upcomingShowsSection",
       title: "Upcoming Shows Demo",
-      type: "array",
-      of: [
+      type: "object",
+      fields: [
         {
-          type: "object",
-          fields: [
+          name: "sectionLabel",
+          title: "Section Label",
+          type: "string",
+        },
+        {
+          name: "heading",
+          title: "Heading",
+          type: "string",
+        },
+        {
+          name: "supportingCopy",
+          title: "Supporting Copy",
+          type: "text",
+          rows: 3,
+        },
+        {
+          name: "scheduleNote",
+          title: "Schedule Note",
+          type: "string",
+        },
+        {
+          name: "items",
+          title: "Shows",
+          type: "array",
+          of: [
             {
-              name: "id",
-              title: "ID",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            },
-            {
-              name: "date",
-              title: "Datum",
               type: "object",
               fields: [
                 {
-                  name: "iso",
-                  title: "ISO Datum",
-                  type: "date",
-                  validation: (Rule) => Rule.required(),
-                },
-                {
-                  name: "day",
-                  title: "Tag",
-                  type: "string",
-                },
-                {
-                  name: "month",
-                  title: "Monat",
-                  type: "string",
-                },
-                {
-                  name: "weekday",
-                  title: "Wochentag",
-                  type: "string",
-                },
-              ],
-            },
-            {
-              name: "city",
-              title: "Stadt",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            },
-            {
-              name: "venue",
-              title: "Venue",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            },
-            {
-              name: "support",
-              title: "Support Line",
-              type: "string",
-            },
-            {
-              name: "cta",
-              title: "CTA",
-              type: "object",
-              fields: [
-                {
-                  name: "label",
-                  title: "Label",
+                  name: "id",
+                  title: "ID",
                   type: "string",
                   validation: (Rule) => Rule.required(),
                 },
                 {
-                  name: "href",
-                  title: "Link",
+                  name: "date",
+                  title: "Datum",
+                  type: "object",
+                  fields: [
+                    {
+                      name: "iso",
+                      title: "ISO Datum",
+                      type: "date",
+                      validation: (Rule) => Rule.required(),
+                    },
+                    {
+                      name: "day",
+                      title: "Tag",
+                      type: "string",
+                    },
+                    {
+                      name: "month",
+                      title: "Monat",
+                      type: "string",
+                    },
+                    {
+                      name: "weekday",
+                      title: "Wochentag",
+                      type: "string",
+                    },
+                  ],
+                },
+                {
+                  name: "city",
+                  title: "Stadt",
+                  type: "string",
+                  validation: (Rule) => Rule.required(),
+                },
+                {
+                  name: "venue",
+                  title: "Venue",
+                  type: "string",
+                  validation: (Rule) => Rule.required(),
+                },
+                {
+                  name: "support",
+                  title: "Support Line",
                   type: "string",
                 },
                 {
-                  name: "kind",
-                  title: "Typ",
-                  type: "string",
-                  options: {
-                    list: ["tickets", "status"],
-                  },
-                  initialValue: "tickets",
-                },
-                {
-                  name: "tone",
-                  title: "Tone",
-                  type: "string",
-                  options: {
-                    list: ["live", "soon", "sold-out"],
-                  },
-                  initialValue: "live",
+                  name: "cta",
+                  title: "CTA",
+                  type: "object",
+                  fields: [
+                    {
+                      name: "label",
+                      title: "Label",
+                      type: "string",
+                      validation: (Rule) => Rule.required(),
+                    },
+                    {
+                      name: "href",
+                      title: "Link",
+                      type: "string",
+                    },
+                    {
+                      name: "kind",
+                      title: "Typ",
+                      type: "string",
+                      options: {
+                        list: ["tickets", "status"],
+                      },
+                      initialValue: "tickets",
+                    },
+                    {
+                      name: "tone",
+                      title: "Tone",
+                      type: "string",
+                      options: {
+                        list: ["live", "soon", "sold-out"],
+                      },
+                      initialValue: "live",
+                    },
+                  ],
                 },
               ],
             },
           ],
+          validation: (Rule) => Rule.max(6),
         },
       ],
-      validation: (Rule) => Rule.max(6),
     }),
     defineField({
       name: "socialSection",

@@ -7,7 +7,8 @@ describe("buildHomepageContent", () => {
       "KING ORGASMUS WORLD BUILT FOR RELEASES, SHOWS, AND DROPS"
     );
     expect(homepageContent.featuredRelease.title).toBe("Neon Nachte");
-    expect(homepageContent.upcomingShows).toHaveLength(3);
+    expect(homepageContent.upcomingShowsSection.heading).toBe("Upcoming Shows");
+    expect(homepageContent.upcomingShowsSection.shows).toHaveLength(3);
     expect(homepageContent.socialFeed.actions).toHaveLength(3);
   });
 
@@ -21,25 +22,29 @@ describe("buildHomepageContent", () => {
         title: "Midnight Signal",
         actions: [{ label: "Watch Visual", href: "/visual", variant: "ghost" }],
       },
-      upcomingShowsSection: [
-        {
-          id: "berlin-demo",
-          date: {
-            iso: "2026-06-06",
-            day: "06",
-            month: "JUN",
-            weekday: "Samstag",
+      upcomingShowsSection: {
+        heading: "Touring Now",
+        scheduleNote: "Managed as one clean content block.",
+        items: [
+          {
+            id: "berlin-demo",
+            date: {
+              iso: "2026-06-06",
+              day: "06",
+              month: "JUN",
+              weekday: "Samstag",
+            },
+            city: "Berlin",
+            venue: "Columbiahalle",
+            cta: {
+              label: "Tickets",
+              href: "/tickets/berlin",
+              kind: "tickets",
+              tone: "live",
+            },
           },
-          city: "Berlin",
-          venue: "Columbiahalle",
-          cta: {
-            label: "Tickets",
-            href: "/tickets/berlin",
-            kind: "tickets",
-            tone: "live",
-          },
-        },
-      ],
+        ],
+      },
       socialSection: {
         heading: "Fan Signals",
         actions: [{ label: "Follow IG", href: "/instagram", variant: "primary" }],
@@ -54,7 +59,9 @@ describe("buildHomepageContent", () => {
     expect(content.featuredRelease.actions).toEqual([
       { label: "Watch Visual", href: "/visual", variant: "ghost" },
     ]);
-    expect(content.upcomingShows).toEqual([
+    expect(content.upcomingShowsSection.heading).toBe("Touring Now");
+    expect(content.upcomingShowsSection.scheduleNote).toBe("Managed as one clean content block.");
+    expect(content.upcomingShowsSection.shows).toEqual([
       {
         id: "berlin-demo",
         date: {
@@ -65,7 +72,6 @@ describe("buildHomepageContent", () => {
         },
         city: "Berlin",
         venue: "Columbiahalle",
-        support: undefined,
         cta: {
           label: "Tickets",
           href: "/tickets/berlin",

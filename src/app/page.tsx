@@ -16,7 +16,7 @@ export default function HomePage() {
       <HomeHeroSection hero={homepageContent.hero} />
 
       <FeaturedMerchSection merch={featuredMerch} />
-      <UpcomingShowsSection shows={homepageContent.upcomingShows} />
+      <UpcomingShowsSection content={homepageContent.upcomingShowsSection} />
       <FeaturedReleaseSection release={homepageContent.featuredRelease} />
       <SocialStripSection feed={homepageContent.socialFeed} />
       <ArtistLegacySection legacy={artistLegacy} />

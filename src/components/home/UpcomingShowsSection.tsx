@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { UpcomingShow } from "@/data/upcomingShows";
+import type { UpcomingShow, UpcomingShowsSectionData } from "@/data/upcomingShows";
 
 interface UpcomingShowsSectionProps {
-  shows: UpcomingShow[];
+  content: UpcomingShowsSectionData;
 }
 
 const ctaToneClasses: Record<UpcomingShow["cta"]["tone"], string> = {
@@ -11,7 +11,9 @@ const ctaToneClasses: Record<UpcomingShow["cta"]["tone"], string> = {
   "sold-out": "border-concrete-700 text-concrete-300 bg-street-black/30",
 };
 
-export default function UpcomingShowsSection({ shows }: UpcomingShowsSectionProps) {
+export default function UpcomingShowsSection({ content }: UpcomingShowsSectionProps) {
+  const shows = content.shows;
+
   if (!shows.length) {
     return null;
   }
@@ -28,23 +30,25 @@ export default function UpcomingShowsSection({ shows }: UpcomingShowsSectionProp
         <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
-              Live Dates
+              {content.sectionLabel}
             </p>
             <h2
               id="upcoming-shows-heading"
               className="font-bebas text-street-white text-5xl uppercase md:text-6xl"
             >
-              Upcoming Shows
+              {content.heading}
             </h2>
             <p className="text-concrete-300 mt-4 text-lg leading-relaxed">
-              Neue Termine, neue Stadte, derselbe Druck. Die nachsten Shows halten die Plattform
-              lebendig und geben dem Demo sofort Bewegung.
+              {content.supportingCopy}
             </p>
           </div>
 
-          <p className="text-concrete-500 max-w-sm text-sm tracking-[0.25em] uppercase">
-            Demo schedule for homepage presentation
-          </p>
+          <div className="border-concrete-800 bg-concrete-950/70 max-w-sm border px-5 py-4 backdrop-blur-sm">
+            <p className="text-concrete-500 text-[11px] font-semibold tracking-[0.32em] uppercase">
+              Editable Schedule Layer
+            </p>
+            <p className="text-concrete-300 mt-3 text-sm leading-relaxed">{content.scheduleNote}</p>
+          </div>
         </div>
 
         <div className="grid gap-5">

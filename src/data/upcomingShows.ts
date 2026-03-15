@@ -17,6 +17,14 @@ export interface UpcomingShow {
   };
 }
 
+export interface UpcomingShowsSectionData {
+  sectionLabel: string;
+  heading: string;
+  supportingCopy: string;
+  scheduleNote: string;
+  shows: UpcomingShow[];
+}
+
 export const upcomingShows: UpcomingShow[] = [
   {
     id: "wien-gasometer",
@@ -72,3 +80,12 @@ export const upcomingShows: UpcomingShow[] = [
     },
   },
 ];
+
+export const upcomingShowsSection: UpcomingShowsSectionData = {
+  sectionLabel: "Live Dates",
+  heading: "Upcoming Shows",
+  supportingCopy:
+    "Neue Termine, neue Stadte, derselbe Druck. Die nachsten Shows halten die Plattform lebendig und geben dem Demo sofort Bewegung.",
+  scheduleNote: "Demo schedule for homepage presentation",
+  shows: upcomingShows,
+};

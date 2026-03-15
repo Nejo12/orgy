@@ -249,22 +249,28 @@ export const homepageQuery = groq`
         variant
       }
     },
-    "upcomingShowsSection": coalesce(upcomingShowsSection, [])[]{
-      id,
-      date{
-        iso,
-        day,
-        month,
-        weekday
-      },
-      city,
-      venue,
-      support,
-      cta{
-        label,
-        href,
-        kind,
-        tone
+    upcomingShowsSection{
+      sectionLabel,
+      heading,
+      supportingCopy,
+      scheduleNote,
+      "items": coalesce(items, [])[]{
+        id,
+        date{
+          iso,
+          day,
+          month,
+          weekday
+        },
+        city,
+        venue,
+        support,
+        cta{
+          label,
+          href,
+          kind,
+          tone
+        }
       }
     },
     socialSection{
