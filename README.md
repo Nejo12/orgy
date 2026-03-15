@@ -1,6 +1,18 @@
-# Streetshop.at - Official King Orgasmus Store
+# Orgy Demo Platform
 
-A bold, high-performance e-commerce platform built with Next.js 15, featuring an aggressive street culture aesthetic.
+This repository contains a **demo prototype** of a modern artist platform for King Orgasmus, built to show how the current site could evolve into a stronger merch, music, and show-driven experience.
+
+The prototype is meant to communicate direction, not production completeness. It demonstrates how the artist website could expand into a fuller platform combining:
+
+- Merch store
+- Tour/show listings
+- Music promotion
+- Social media presence
+- Fan engagement
+
+The current focus is **visual impact, demo storytelling, and artist-focused features** over production hardening.
+
+It is a bold Next.js 15 prototype with an aggressive street-culture aesthetic and a commerce foundation that supports the demo narrative.
 
 ## 🔥 Features
 
@@ -11,13 +23,13 @@ A bold, high-performance e-commerce platform built with Next.js 15, featuring an
 - **Owner-Managed**: Sanity CMS for easy content updates without coding
 - **SEO Optimized**: Dynamic metadata, structured data, sitemap generation
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-### Core
-- **Framework**: Next.js 15 with App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS v4
-- **Animations**: Framer Motion
+- Next.js
+- TypeScript
+- TailwindCSS
+- Sanity CMS
+- Stripe (prototype checkout flow)
 
 ### E-Commerce
 - **Payments**: Stripe (Cards, Apple Pay, Google Pay, Klarna, SEPA)

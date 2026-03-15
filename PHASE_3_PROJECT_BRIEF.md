@@ -1,3 +1,19 @@
+## Important Note
+
+Although the architecture supports a production build, the current goal of this phase is a **high-impact demo presentation**.
+
+Development decisions should prioritize:
+
+- visual appeal
+- artist-focused features
+- demo storytelling
+
+rather than production infrastructure.
+
+Production hardening (checkout reliability, webhook robustness, order management, etc.) will be addressed in the full implementation phase if the project proceeds.
+
+Treat Phase 3 work as **demo-first delivery**: keep features believable and cohesive for presentation, while deferring non-essential hardening unless it is required for the demo to function.
+
 # Phase 3 — Commerce Foundation and Premium Cart Experience
 
 ## Project
