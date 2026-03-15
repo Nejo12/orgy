@@ -9,13 +9,15 @@ import { Product, ProductVariant } from "@/types";
 interface ProductDetailClientProps {
   product: Product;
   variants: ProductVariant[];
-  totalStock: number;
+  hasVariantStock: boolean;
+  totalStock: number | null;
   isOutOfStock: boolean;
 }
 
 export default function ProductDetailClient({
   product,
   variants,
+  hasVariantStock,
   totalStock,
   isOutOfStock,
 }: ProductDetailClientProps) {
@@ -41,12 +43,11 @@ export default function ProductDetailClient({
       {/* Quantity Selector */}
       {!isOutOfStock && (
         <div className="mb-8">
-          <label className="text-street-white mb-2 block text-sm font-bold uppercase">Anzahl</label>
           <QuantitySelector
             quantity={quantity}
             onChange={setQuantity}
             min={1}
-            max={selectedVariant?.stock || totalStock}
+            max={selectedVariant?.stock ?? (hasVariantStock ? (totalStock ?? 1) : 99)}
           />
         </div>
       )}

@@ -8,6 +8,7 @@ import { productQuery, relatedProductsQuery } from "@/lib/sanity/queries";
 import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import ProductDetailClient from "./ProductDetailClient";
+import { getProductStockState } from "./stock";
 
 type ProductCategory = NonNullable<Product["category"]>;
 type CategoryReference = Extract<ProductCategory, { _ref: string; _type: "reference" }>;
@@ -67,8 +68,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
     ? Math.round(((product.compareAtPrice! - product.price) / product.compareAtPrice!) * 100)
     : 0;
 
-  const totalStock = product.variants?.reduce((sum, v) => sum + v.stock, 0) || 0;
-  const isOutOfStock = totalStock === 0 || product.status === "soldout";
+  const { hasVariantStock, totalStock, isOutOfStock } = getProductStockState(product);
+  const longDescription =
+    product.description && product.description !== product.shortDescription
+      ? product.description
+      : null;
 
   return (
     <div className="bg-street-black min-h-screen">
@@ -154,7 +158,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <div className="mb-6">
               {isOutOfStock ? (
                 <span className="text-street-red text-sm font-bold uppercase">⚠ Ausverkauft</span>
-              ) : totalStock <= 5 ? (
+              ) : hasVariantStock && totalStock !== null && totalStock <= 5 ? (
                 <span className="text-street-yellow text-sm font-bold uppercase">
                   ⚠ Nur noch {totalStock} auf Lager
                 </span>
@@ -167,6 +171,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <ProductDetailClient
               product={product}
               variants={product.variants ?? []}
+              hasVariantStock={hasVariantStock}
               totalStock={totalStock}
               isOutOfStock={isOutOfStock}
             />
@@ -214,13 +219,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
 
         {/* Product Description */}
-        {product.description && (
+        {longDescription && (
           <div className="bg-concrete-900 mb-16 p-8">
             <h2 className="font-bebas text-street-white mb-4 text-3xl uppercase">
               Produktbeschreibung
             </h2>
             <div className="text-concrete-300 prose prose-invert max-w-none leading-relaxed">
-              {product.description.split("\n").map((paragraph, i) => (
+              {longDescription.split("\n").map((paragraph, i) => (
                 <p key={i} className="mb-4">
                   {paragraph}
                 </p>

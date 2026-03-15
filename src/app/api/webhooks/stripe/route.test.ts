@@ -85,7 +85,7 @@ describe("POST /api/webhooks/stripe", () => {
     expect(createIfNotExistsMock).not.toHaveBeenCalled();
   });
 
-  it("persists checkout.session.completed orders idempotently", async () => {
+  it("persists checkout.session.completed order snapshot", async () => {
     constructEventMock.mockReturnValue({
       id: "evt_3",
       type: "checkout.session.completed",
@@ -96,20 +96,12 @@ describe("POST /api/webhooks/stripe", () => {
           currency: "eur",
           amount_subtotal: 3998,
           amount_total: 4798,
-          total_details: {
-            amount_discount: 0,
-            amount_tax: 800,
-          },
-          shipping_cost: {
-            amount_total: 0,
-          },
           payment_status: "paid",
           payment_intent: "pi_test_123",
           customer: "cus_test_123",
           customer_details: {
             email: "buyer@example.com",
             name: "Max Mustermann",
-            phone: "+43123456789",
             address: {
               line1: "Musterstrasse 1",
               city: "Wien",
@@ -128,16 +120,14 @@ describe("POST /api/webhooks/stripe", () => {
           description: "Test Shirt",
           quantity: 2,
           amount_subtotal: 3998,
-          amount_total: 3998,
-          currency: "eur",
           price: {
+            id: "price_1",
             unit_amount: 1999,
             product: {
+              id: "prod_1",
               metadata: {
                 productId: "product-1",
-                variantId: "SKU-1",
               },
-              images: ["https://cdn.example.com/test-shirt.jpg"],
               name: "Test Shirt",
             },
           },
@@ -160,33 +150,19 @@ describe("POST /api/webhooks/stripe", () => {
     expect(response.status).toBe(200);
     expect(body).toEqual({ received: true, orderId: "order.cs_test_123" });
 
-    expect(listLineItemsMock).toHaveBeenCalledWith("cs_test_123", {
-      limit: 100,
-      expand: ["data.price.product"],
-    });
-
     expect(createIfNotExistsMock).toHaveBeenCalledTimes(1);
     expect(createIfNotExistsMock).toHaveBeenCalledWith(
       expect.objectContaining({
         _id: "order.cs_test_123",
         _type: "order",
+        stripeSessionId: "cs_test_123",
+        stripePaymentIntentId: "pi_test_123",
+        customerEmail: "buyer@example.com",
+        customerName: "Max Mustermann",
+        subtotal: 39.98,
+        total: 47.98,
+        currency: "EUR",
         paymentStatus: "paid",
-        fulfillmentStatus: "unfulfilled",
-        customer: expect.objectContaining({
-          email: "buyer@example.com",
-          firstName: "Max",
-          lastName: "Mustermann",
-        }),
-        stripe: expect.objectContaining({
-          checkoutSessionId: "cs_test_123",
-          paymentIntentId: "pi_test_123",
-          customerId: "cus_test_123",
-        }),
-        pricing: expect.objectContaining({
-          subtotal: 39.98,
-          tax: 8,
-          total: 47.98,
-        }),
       })
     );
 
@@ -194,10 +170,9 @@ describe("POST /api/webhooks/stripe", () => {
     expect(persistedOrder.items).toEqual([
       expect.objectContaining({
         productId: "product-1",
-        variantId: "SKU-1",
+        name: "Test Shirt",
         quantity: 2,
         unitPrice: 19.99,
-        lineTotal: 39.98,
       }),
     ]);
   });

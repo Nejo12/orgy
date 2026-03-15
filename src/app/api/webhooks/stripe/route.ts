@@ -13,25 +13,6 @@ function toMajorUnits(amount: number | null | undefined): number {
   return Math.round((amount / 100) * 100) / 100;
 }
 
-function parseCustomerName(name: string | null | undefined): {
-  firstName: string;
-  lastName: string;
-} {
-  if (!name) {
-    return { firstName: "", lastName: "" };
-  }
-
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) {
-    return { firstName: parts[0], lastName: "" };
-  }
-
-  return {
-    firstName: parts[0],
-    lastName: parts.slice(1).join(" "),
-  };
-}
-
 function normalizePaymentStatus(status: Stripe.Checkout.Session.PaymentStatus | null | undefined) {
   if (status === "paid") {
     return "paid";
@@ -42,12 +23,6 @@ function normalizePaymentStatus(status: Stripe.Checkout.Session.PaymentStatus | 
   }
 
   return "failed";
-}
-
-function buildOrderNumber(session: Stripe.Checkout.Session): string {
-  const datePart = new Date(session.created * 1000).toISOString().slice(0, 10).replace(/-/g, "");
-  const suffix = session.id.slice(-6).toUpperCase();
-  return `ORD-${datePart}-${suffix}`;
 }
 
 function getStripeId(
@@ -62,6 +37,15 @@ function getStripeId(
   }
 
   return value.id;
+}
+
+function getExpandedProduct(lineItem: Stripe.LineItem): Stripe.Product | null {
+  const product = lineItem.price?.product;
+  if (!product || typeof product === "string" || "deleted" in product) {
+    return null;
+  }
+
+  return product;
 }
 
 export async function POST(request: Request) {
@@ -102,79 +86,53 @@ export async function POST(request: Request) {
       expand: ["data.price.product"],
     });
 
-    const customerName = parseCustomerName(session.customer_details?.name);
+    const customerEmail = session.customer_details?.email || session.customer_email || "";
+    const customerName = session.customer_details?.name || undefined;
     const address = session.customer_details?.address;
-    const currency = (session.currency || "eur").toUpperCase();
 
     const items = lineItems.data.map((line, index) => {
+      const expandedProduct = getExpandedProduct(line);
+      const productMetadata = expandedProduct?.metadata || {};
       const quantity = line.quantity ?? 1;
-      const unitAmountMinor =
-        line.price?.unit_amount ??
-        (typeof line.amount_subtotal === "number" && quantity > 0
+      const fallbackUnitMinor =
+        typeof line.amount_subtotal === "number" && quantity > 0
           ? Math.round(line.amount_subtotal / quantity)
-          : 0);
-      const lineTotalMinor = line.amount_total ?? unitAmountMinor * quantity;
-
-      const expandedProduct =
-        line.price?.product &&
-        typeof line.price.product === "object" &&
-        "metadata" in line.price.product
-          ? line.price.product
-          : null;
-      const metadata = expandedProduct?.metadata ?? {};
+          : 0;
+      const unitPriceMinor = line.price?.unit_amount ?? fallbackUnitMinor;
 
       return {
         _key: line.id || `${session.id}-line-${index}`,
-        productId: metadata.productId || "",
-        variantId: metadata.variantId || undefined,
+        productId: productMetadata.productId || expandedProduct?.id || line.price?.id || "",
         name: line.description || expandedProduct?.name || "Artikel",
-        slug: metadata.slug || undefined,
-        sku: metadata.sku || undefined,
-        size: metadata.size || undefined,
-        color: metadata.color || undefined,
-        imageUrl: expandedProduct?.images?.[0] || undefined,
         quantity,
-        unitPrice: toMajorUnits(unitAmountMinor),
-        lineTotal: toMajorUnits(lineTotalMinor),
-        currency,
+        unitPrice: toMajorUnits(unitPriceMinor),
       };
     });
 
     const orderDocument = {
       _id: `order.${session.id}`,
       _type: "order",
-      orderNumber: buildOrderNumber(session),
-      createdAt: new Date(session.created * 1000).toISOString(),
-      customer: {
-        email: session.customer_details?.email || session.customer_email || "",
-        firstName: customerName.firstName,
-        lastName: customerName.lastName,
-      },
-      shippingAddress: {
-        firstName: customerName.firstName,
-        lastName: customerName.lastName,
-        street: address?.line1 || "",
-        city: address?.city || "",
-        postalCode: address?.postal_code || "",
-        country: address?.country || "",
-        phone: session.customer_details?.phone || undefined,
-      },
+      stripeSessionId: session.id,
+      stripePaymentIntentId: getStripeId(session.payment_intent),
+      stripeCustomerId: getStripeId(session.customer),
+      customerEmail,
+      customerName,
+      shippingAddress: address
+        ? {
+            line1: address.line1 || "",
+            line2: address.line2 || undefined,
+            city: address.city || "",
+            state: address.state || undefined,
+            postalCode: address.postal_code || "",
+            country: address.country || "",
+          }
+        : undefined,
       items,
-      pricing: {
-        subtotal: toMajorUnits(session.amount_subtotal),
-        shipping: toMajorUnits(session.shipping_cost?.amount_total),
-        tax: toMajorUnits(session.total_details?.amount_tax),
-        discount: toMajorUnits(session.total_details?.amount_discount),
-        total: toMajorUnits(session.amount_total),
-        currency,
-      },
-      stripe: {
-        checkoutSessionId: session.id,
-        paymentIntentId: getStripeId(session.payment_intent),
-        customerId: getStripeId(session.customer),
-      },
+      subtotal: toMajorUnits(session.amount_subtotal),
+      total: toMajorUnits(session.amount_total),
+      currency: (session.currency || "eur").toUpperCase(),
       paymentStatus: normalizePaymentStatus(session.payment_status),
-      fulfillmentStatus: "unfulfilled",
+      createdAt: new Date(session.created * 1000).toISOString(),
     };
 
     await authenticatedClient.createIfNotExists(orderDocument);

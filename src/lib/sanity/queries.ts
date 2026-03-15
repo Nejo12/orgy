@@ -36,16 +36,16 @@ export const productsQuery = groq`
 export const productQuery = groq`
   *[_type == "product" && slug.current == $slug][0] {
     "id": _id,
-    name,
+    "name": coalesce(name, title),
     "slug": slug.current,
     "images": coalesce(images, [])[]{
-      "url": asset->url,
+      "url": coalesce(asset->url, sourceUrl),
       "alt": alt
     },
     price,
     compareAtPrice,
     shortDescription,
-    "description": coalesce(pt::text(description), ""),
+    "description": coalesce(pt::text(description), shortDescription, ""),
     "category": category->{
       "id": _id,
       name,
@@ -60,7 +60,7 @@ export const productQuery = groq`
       barcode
     },
     featured,
-    status,
+    "status": coalesce(status, "active"),
     "tags": coalesce(tags, []),
     seo,
     "createdAt": _createdAt,
