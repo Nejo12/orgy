@@ -6,10 +6,11 @@ interface SocialStripSectionProps {
 }
 
 const actionClasses: Record<SocialAction["variant"], string> = {
-  primary: "bg-street-red text-street-white hover:bg-street-red/90",
+  primary:
+    "bg-street-red text-street-white hover:bg-street-red/90 shadow-[0_12px_30px_rgba(227,30,36,0.2)]",
   secondary: "bg-street-yellow text-street-black hover:bg-street-yellow/90",
   ghost:
-    "border-concrete-700 text-street-white hover:border-street-red hover:text-street-red border",
+    "border-concrete-700 text-street-white hover:border-street-red hover:text-street-red border bg-street-black/30",
 };
 
 const accentClasses: Record<SocialPost["accent"], string> = {
@@ -20,11 +21,14 @@ const accentClasses: Record<SocialPost["accent"], string> = {
 
 export default function SocialStripSection({ feed }: SocialStripSectionProps) {
   return (
-    <section aria-labelledby="social-strip-heading" className="bg-street-black relative py-20">
+    <section
+      aria-labelledby="social-strip-heading"
+      className="bg-street-black relative border-t border-white/6 py-20 md:py-24"
+    >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.05),_transparent_25%),linear-gradient(180deg,_rgba(20,20,20,0.94),_rgba(10,10,10,1))]" />
 
       <div className="relative container mx-auto px-4">
-        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
               {feed.sectionLabel}
@@ -43,7 +47,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
               <Link
                 key={action.label}
                 href={action.href}
-                className={`${actionClasses[action.variant]} inline-flex items-center justify-center px-5 py-3 text-sm font-bold uppercase transition-colors`}
+                className={`${actionClasses[action.variant]} inline-flex min-w-[188px] items-center justify-center px-5 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-0.5`}
               >
                 {action.label}
               </Link>
@@ -55,7 +59,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
           {feed.posts.map((post) => (
             <article
               key={post.id}
-              className="border-concrete-800 bg-concrete-900/75 relative overflow-hidden border p-5 backdrop-blur-sm"
+              className="border-concrete-800 bg-concrete-900/75 relative overflow-hidden border p-5 backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-white/15"
             >
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${accentClasses[post.accent]}`}

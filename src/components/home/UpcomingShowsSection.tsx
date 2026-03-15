@@ -6,9 +6,9 @@ interface UpcomingShowsSectionProps {
 }
 
 const ctaToneClasses: Record<UpcomingShow["cta"]["tone"], string> = {
-  live: "bg-street-red text-street-white hover:bg-street-red/90",
+  live: "bg-street-red text-street-white hover:bg-street-red/90 shadow-[0_12px_30px_rgba(227,30,36,0.2)]",
   soon: "bg-street-yellow text-street-black hover:bg-street-yellow/90",
-  "sold-out": "border-concrete-700 text-concrete-300",
+  "sold-out": "border-concrete-700 text-concrete-300 bg-street-black/30",
 };
 
 export default function UpcomingShowsSection({ shows }: UpcomingShowsSectionProps) {
@@ -19,13 +19,13 @@ export default function UpcomingShowsSection({ shows }: UpcomingShowsSectionProp
   return (
     <section
       aria-labelledby="upcoming-shows-heading"
-      className="bg-street-black relative overflow-hidden py-20"
+      className="bg-street-black relative overflow-hidden border-t border-white/6 py-20 md:py-24"
     >
       <div className="from-street-red/10 absolute inset-x-0 top-0 h-px bg-gradient-to-r via-white/40 to-transparent" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(227,30,36,0.16),_transparent_38%),radial-gradient(circle_at_bottom_left,_rgba(250,250,250,0.06),_transparent_32%)]" />
 
       <div className="relative container mx-auto px-4">
-        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
               Live Dates
@@ -54,7 +54,7 @@ export default function UpcomingShowsSection({ shows }: UpcomingShowsSectionProp
             return (
               <article
                 key={show.id}
-                className="border-concrete-800 bg-concrete-900/70 grid gap-6 border p-6 backdrop-blur-sm transition-colors md:grid-cols-[auto_1fr_auto] md:items-center"
+                className="border-concrete-800 bg-concrete-900/70 grid gap-6 border p-6 backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/15 md:grid-cols-[auto_1fr_auto] md:items-center md:p-7"
               >
                 <div className="border-concrete-700 bg-street-black min-w-[92px] border px-4 py-3 text-center">
                   <time dateTime={show.date.iso} className="block">
@@ -86,13 +86,13 @@ export default function UpcomingShowsSection({ shows }: UpcomingShowsSectionProp
                   {show.cta.kind === "tickets" && show.cta.href ? (
                     <Link
                       href={show.cta.href}
-                      className={`${ctaClasses} inline-flex min-w-[148px] items-center justify-center px-5 py-3 text-sm font-bold uppercase transition-colors`}
+                      className={`${ctaClasses} inline-flex min-w-[164px] items-center justify-center px-5 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[background-color,color,transform] duration-300 hover:-translate-y-0.5`}
                     >
                       {show.cta.label}
                     </Link>
                   ) : (
                     <span
-                      className={`${ctaClasses} inline-flex min-w-[148px] items-center justify-center border px-5 py-3 text-sm font-bold uppercase`}
+                      className={`${ctaClasses} inline-flex min-w-[164px] items-center justify-center border px-5 py-3.5 text-xs font-bold tracking-[0.24em] uppercase`}
                     >
                       {show.cta.label}
                     </span>

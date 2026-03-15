@@ -1,0 +1,136 @@
+import Link from "next/link";
+import type { FeaturedMerchProduct, FeaturedMerchSectionData } from "@/data/featuredMerch";
+import { formatPrice } from "@/lib/utils/format";
+
+interface FeaturedMerchSectionProps {
+  merch: FeaturedMerchSectionData;
+}
+
+const accentClasses: Record<FeaturedMerchProduct["accent"], string> = {
+  red: "from-street-red/28 via-street-red/8 to-transparent",
+  yellow: "from-street-yellow/22 via-street-yellow/8 to-transparent",
+  white: "from-white/18 via-white/6 to-transparent",
+};
+
+function MerchCard({
+  product,
+  featured = false,
+}: {
+  product: FeaturedMerchProduct;
+  featured?: boolean;
+}) {
+  return (
+    <article className="border-concrete-800 bg-concrete-900/80 relative overflow-hidden border backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-white/15">
+      <div
+        className={`absolute inset-0 bg-gradient-to-br ${accentClasses[product.accent]}`}
+        aria-hidden
+      />
+
+      <div className={`relative ${featured ? "p-6 md:p-8" : "p-5"}`}>
+        <div
+          role="img"
+          aria-label={product.artwork.alt}
+          className={`border-concrete-800 bg-street-black/70 relative overflow-hidden border ${
+            featured ? "aspect-[4/5] p-6 md:p-8" : "aspect-[5/6] p-5"
+          }`}
+        >
+          <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.08),transparent_40%,rgba(255,255,255,0.02)_100%)]" />
+          <div className="absolute inset-4 border border-white/10" />
+          <div className="relative flex h-full flex-col justify-between">
+            <p className="text-concrete-500 text-xs font-semibold tracking-[0.3em] uppercase">
+              {product.artwork.overline}
+            </p>
+            <div>
+              <div
+                className={`font-bebas text-street-white leading-[0.88] uppercase ${
+                  featured ? "text-7xl md:text-8xl" : "text-5xl md:text-6xl"
+                }`}
+              >
+                <div>{product.artwork.title}</div>
+                <div className="text-street-red">{product.artwork.subtitle}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className={featured ? "mt-6" : "mt-5"}>
+          <p className="text-concrete-500 text-xs font-semibold tracking-[0.3em] uppercase">
+            {product.dropLabel}
+          </p>
+          <div className="mt-3 flex items-start justify-between gap-4">
+            <div>
+              <h3 className="font-bebas text-street-white text-3xl uppercase md:text-4xl">
+                {product.name}
+              </h3>
+              <p className="text-concrete-300 mt-3 max-w-xl text-sm leading-relaxed md:text-base">
+                {product.supportingCopy}
+              </p>
+            </div>
+            <p className="font-bebas text-street-white text-3xl uppercase md:text-4xl">
+              {formatPrice(product.price)}
+            </p>
+          </div>
+
+          <div className="mt-5">
+            <Link
+              href={product.href}
+              className="bg-street-red text-street-white hover:bg-street-red/90 inline-flex min-w-[164px] items-center justify-center px-5 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[background-color,transform] duration-300 hover:-translate-y-0.5"
+            >
+              {product.ctaLabel}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function FeaturedMerchSection({ merch }: FeaturedMerchSectionProps) {
+  const [leadProduct, ...secondaryProducts] = merch.products;
+
+  if (!leadProduct) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-labelledby="featured-merch-heading"
+      className="bg-street-black relative overflow-hidden border-t border-white/6 py-20 md:py-24"
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_rgba(227,30,36,0.14),_transparent_34%),radial-gradient(circle_at_top_right,_rgba(255,198,0,0.08),_transparent_30%)]" />
+
+      <div className="relative container mx-auto px-4">
+        <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
+              {merch.sectionLabel}
+            </p>
+            <h2
+              id="featured-merch-heading"
+              className="font-bebas text-street-white text-5xl uppercase md:text-6xl"
+            >
+              {merch.heading}
+            </h2>
+            <p className="text-concrete-300 mt-4 text-lg leading-relaxed">{merch.supportingCopy}</p>
+          </div>
+
+          <Link
+            href="/produkte"
+            className="border-concrete-700 text-street-white hover:border-street-red hover:text-street-red bg-street-black/30 inline-flex min-w-[188px] items-center justify-center border px-6 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[border-color,color,transform] duration-300 hover:-translate-y-0.5"
+          >
+            Shop All Merch
+          </Link>
+        </div>
+
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+          <MerchCard product={leadProduct} featured />
+          <div className="grid gap-5">
+            {secondaryProducts.map((product) => (
+              <MerchCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

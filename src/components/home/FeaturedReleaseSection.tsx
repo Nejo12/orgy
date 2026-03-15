@@ -6,24 +6,25 @@ interface FeaturedReleaseSectionProps {
 }
 
 const actionClasses: Record<ReleaseAction["variant"], string> = {
-  primary: "bg-street-red text-street-white hover:bg-street-red/90",
+  primary:
+    "bg-street-red text-street-white hover:bg-street-red/90 shadow-[0_12px_30px_rgba(227,30,36,0.2)]",
   secondary: "bg-street-yellow text-street-black hover:bg-street-yellow/90",
   ghost:
-    "border-concrete-700 text-street-white hover:border-street-red hover:text-street-red border",
+    "border-concrete-700 text-street-white hover:border-street-red hover:text-street-red border bg-street-black/30",
 };
 
 export default function FeaturedReleaseSection({ release }: FeaturedReleaseSectionProps) {
   return (
     <section
       aria-labelledby="featured-release-heading"
-      className="bg-concrete-950 relative overflow-hidden py-20"
+      className="bg-concrete-950 relative overflow-hidden border-t border-white/6 py-20 md:py-24"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,198,0,0.08),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(227,30,36,0.16),_transparent_36%)]" />
 
       <div className="relative container mx-auto px-4">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
           <div className="relative mx-auto w-full max-w-md">
-            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_30px_80px_rgba(0,0,0,0.55)] transition-transform duration-300 hover:-translate-y-1">
               <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(227,30,36,0.26),transparent_38%,rgba(255,198,0,0.16)_100%)]" />
               <div className="absolute inset-4 border border-white/10" />
               <div className="absolute top-5 left-5">
@@ -83,12 +84,12 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
               </div>
             </div>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {release.actions.map((action) => (
                 <Link
                   key={action.label}
                   href={action.href}
-                  className={`${actionClasses[action.variant]} inline-flex items-center justify-center px-6 py-3 text-sm font-bold uppercase transition-colors`}
+                  className={`${actionClasses[action.variant]} inline-flex min-w-[184px] items-center justify-center px-6 py-3.5 text-xs font-bold tracking-[0.24em] uppercase transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-0.5`}
                 >
                   {action.label}
                 </Link>
