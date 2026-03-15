@@ -1,5 +1,10 @@
-import { FeaturedReleaseSection, UpcomingShowsSection } from "@/components/home";
+import {
+  FeaturedReleaseSection,
+  SocialStripSection,
+  UpcomingShowsSection,
+} from "@/components/home";
 import { featuredRelease } from "@/data/featuredRelease";
+import { socialFeed } from "@/data/socialFeed";
 import { upcomingShows } from "@/data/upcomingShows";
 
 export default function HomePage() {
@@ -24,6 +29,7 @@ export default function HomePage() {
 
       <UpcomingShowsSection shows={upcomingShows} />
       <FeaturedReleaseSection release={featuredRelease} />
+      <SocialStripSection feed={socialFeed} />
     </div>
   );
 }
