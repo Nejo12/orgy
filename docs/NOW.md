@@ -1,52 +1,39 @@
-# Current Focus — Demo-First Prototype
+# Current Focus — Final Demo Finish
 
-This project is currently a **demo prototype** of an artist platform intended to secure the full production build.
+This project is a presentation-quality demo for an artist platform.
 
-The goal right now is **demo storytelling, visual impact, and artist-focused features**, not production hardening.
+Goal:
+Win the full implementation by showing a visually strong, artist-focused experience that feels convincing in a short walkthrough.
 
----
+This is not a production-commerce build.
 
-## Demo Roadmap
+## Current priorities
 
-Priority order:
+1. Visual refinement
+2. Artist-platform storytelling
+3. Merch presentation polish
+4. Demo walkthrough readiness
+5. Lightweight placeholders that improve the pitch
 
-1. Homepage hero impact
-2. Featured merch presentation
-3. Upcoming shows section
-4. Featured release section
-5. Social / Instagram proof
-6. Product page polish
-7. Artist story / about section
-8. Overall homepage refinement
+## Not required now
 
----
+- real Stripe payment
+- production webhook flow
+- hardened order persistence
+- real email delivery
+- backend expansion that does not help the demo
 
-## Current Task
+## Allowed as demo-only placeholders
 
-Keep project documentation aligned with the **demo-first roadmap** so the repo clearly reflects prototype goals and current priorities.
+- Stripe Payment Element or payment UI mock
+- GSAP used lightly for presentation polish
+- email confirmation preview or notification mock
+- believable success and confirmation states
 
----
+## Working rule
 
-## Rules
+Before building anything, ask:
 
-Focus only on features that improve the demo experience.
+> Does this make the demo more convincing within 30 seconds?
 
-Do NOT prioritize:
-
-- checkout hardening
-- webhook infrastructure
-- scraper improvements
-- data migration
-- backend admin features
-
-unless they block the demo.
-
----
-
-## Guiding Question
-
-Before implementing a feature ask:
-
-> Will this impress the client within 30 seconds of seeing the site?
-
-If not, deprioritize it.
+If not, defer it.

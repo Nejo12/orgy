@@ -1,32 +1,30 @@
-# Codex Execution Rules — Streetshop.at Phase 3
+# Codex Execution Rules — Demo-First Phase 3
 
 ## Purpose
-These rules exist to keep implementation focused, prevent scope creep, and stop the agent from mixing multiple strategies.
+Keep implementation aligned with the current goal: a presentation-quality demo for an artist platform.
 
-Codex must follow this file strictly.
+If older docs or code assume production-commerce behavior, follow this file and `PHASE_3_PROJECT_BRIEF.md`.
 
 ---
 
 ## Primary rule
-Implement only what is defined in `PHASE_3_PROJECT_BRIEF.md`.
+Implement only what improves the current demo.
 
-Do not invent new scope.
-Do not add “nice extras.”
-Do not skip sequencing.
-
-If something is ambiguous, choose the simpler implementation that still satisfies the brief.
+- Do not expand into production hardening unless it is required for the demo to work.
+- Do not add unrelated features or backend systems.
+- If something is ambiguous, choose the lightest believable solution.
 
 ---
 
 ## Project priorities
 In order of importance:
-1. reliability
-2. checkout correctness
-3. cart usability
-4. maintainability
-5. performance
-6. polished motion
-7. visual extras
+1. visual impact
+2. artist-platform storytelling
+3. believable demo interactions
+4. content flexibility
+5. accessibility and performance
+6. maintainability
+7. production readiness later
 
 If there is a conflict, higher-priority items win.
 
@@ -41,241 +39,84 @@ If there is a conflict, higher-priority items win.
 - Do not bundle unrelated changes into one commit.
 
 ### Scope rules
-- Work one commit group at a time.
-- Do not implement future commit work early.
-- Do not add features that were explicitly marked out of scope.
-- Do not refactor unrelated parts of the app unless necessary to complete the current task safely.
+- Work only on the current task and current brief.
+- Do not refactor unrelated parts of the app unless required to complete the task safely.
+- Do not build production infrastructure just because it would be correct later.
 
-### Payment rules
-- Use Stripe Checkout.
-- Do not implement Stripe Payment Element.
-- Do not build a fully custom credit-card form.
-- Stripe webhook confirmation is the source of truth for completed payment.
+### Demo rules
+- Treat this project as a presentation demo, not a production-ready commerce build.
+- Real Stripe payment is not required.
+- Webhooks, order persistence, and notifications are optional unless they directly support the demo.
+- If a real integration adds cost or complexity without improving the presentation, use a placeholder instead.
 
-### Data rules
-- Save order snapshots, not only references.
-- Do not trust client-submitted prices blindly.
-- Server-side checkout logic should validate or reconstruct authoritative pricing where possible.
-- Sanity is for content and order visibility, not payment truth.
+### Placeholder rules
+Previously forbidden features are allowed only as lightweight demo placeholders when they improve the pitch.
 
-### Testing rules
-- Use Vitest for unit and integration coverage.
-- Use Playwright for end-to-end browser flow.
-- Do not pretend unit tests are enough for purchase flow.
-- Critical paths must have real coverage.
+Explicitly allowed as demo-only placeholders:
+- Stripe Payment Element or other payment UI mock
+- GSAP used minimally for presentation polish
+- email notification previews or fake confirmation flows
+
+Placeholder features must:
+- be clearly demo-only
+- stay lightweight
+- avoid major architecture expansion
+- avoid implying backend completeness that does not exist
 
 ### Motion rules
-- Motion must be subtle and premium.
-- Prefer fade, slide, small scale, and controlled stagger.
+- Motion must stay controlled, tasteful, and performance-safe.
+- Prefer fade, slide, slight scale, and restrained stagger.
 - Respect `prefers-reduced-motion`.
-- Avoid gimmicky animation.
+- Decorative motion is allowed only if it supports the demo and remains lightweight.
 
 ### Accessibility rules
-- Cart drawer must close with ESC.
-- Keyboard navigation must work for cart controls.
-- Buttons and controls must have meaningful accessible labels.
-- Do not sacrifice accessibility for animation.
+- Do not sacrifice accessibility for presentation polish.
+- Keep keyboard access, labels, and reduced-motion support intact for interactive UI.
+
+### Testing rules
+- Test the demo-critical behavior that is actually implemented.
+- Do not build production-grade test matrices for placeholder flows.
+- Add coverage where it protects believable demo behavior or prevents regressions.
 
 ---
 
-## Explicitly forbidden in Phase 3
-Do not implement any of the following unless the brief is later changed:
-- Stripe Payment Element
-- GSAP
-- confetti
-- magnetic hover
-- fly-to-cart animation
-- wishlist
-- loyalty features
-- advanced upsells
-- bundles
-- email notifications
-- related products
-- customer accounts
-- speculative analytics instrumentation
-- unnecessary visual experiments
-
----
-
-## Coding standards
+## Delivery standards
 - Follow existing project conventions.
-- Prefer small, readable components.
-- Prefer explicit types.
-- Avoid duplicated business logic.
-- Keep server logic testable and narrow in responsibility.
-- Avoid fragile abstractions.
-- Favor clarity over cleverness.
-
----
-
-## State management standards
-For cart state:
-- keep store API predictable
-- expose selectors or derived values cleanly
-- keep component logic thin
-- persist safely to localStorage
-- ensure cart updates are resilient and easy to test
-
----
-
-## API route standards
-For checkout and webhook routes:
-- validate inputs
-- return clear error states
-- keep logic minimal
-- guard against malformed payloads
-- handle duplicate webhook delivery safely
-- do not bury critical logic in deeply coupled helpers unless it improves clarity
-
----
-
-## Sanity order persistence standards
-Order records must preserve purchase history accurately.
-
-Each order should store snapshots for:
-- customer info
-- shipping address
-- item names
-- item variants
-- item prices
-- quantities
-- subtotal
-- shipping
-- tax if used
-- total
-- Stripe identifiers
-- payment status
-- fulfillment status
-
-Never rely on live product content alone for historical orders.
-
----
-
-## Performance standards
-- avoid unnecessary re-renders
-- memoize derived totals where sensible
-- lazy load heavier cart UI if helpful
-- keep animation cost under control
-- do not make mobile performance worse for aesthetic reasons
-
----
-
-## Commit execution protocol
-
-### Commit 1
-Allowed work:
-- testing setup
-- commerce/cart shared types
-- baseline test utilities
-
-Do not:
-- implement cart UI
-- implement checkout
-- implement webhook logic
-
-### Commit 2
-Allowed work:
-- cart store
-- persistence
-- selectors/calculations
-- header badge integration
-- tests
-
-Do not:
-- implement full drawer or checkout flow
-
-### Commit 3
-Allowed work:
-- cart UI components
-- add-to-cart button
-- cart icon
-- cart drawer
-- cart item
-- cart summary
-- motion utilities directly needed by these components
-- tests
-
-Do not:
-- implement Stripe routes
-- implement webhook persistence
-
-### Commit 4
-Allowed work:
-- cart page
-- checkout session initiation
-- Stripe session route
-- redirect flow
-- success/cancel handling relevant to checkout start
-- tests
-
-Do not:
-- implement webhook persistence unless absolutely required by current code wiring
-
-### Commit 5
-Allowed work:
-- webhook route
-- Sanity order schema
-- order persistence
-- Playwright E2E
-- docs
-- final polish within Phase 3 scope
-
-Do not:
-- add unrelated product features
+- Prefer small, readable changes.
+- Be explicit when something is mocked, simulated, or placeholder-only.
+- Keep implementation clear enough that production hardening can happen later without confusion.
 
 ---
 
 ## Required review behavior
-Before asking for commit approval, Codex must summarize:
+Before asking for commit approval, summarize:
 - what changed
 - which files changed
-- what tests were added
+- what tests were added or updated
 - what commands were run
 - whether anything in the diff risks scope creep
 
-If scope creep occurred, Codex must say so clearly.
+If scope creep occurred, say so clearly.
 
 ---
 
 ## Failure behavior
 If implementation hits uncertainty:
 - do not expand scope
-- do not switch architecture
-- do not silently replace Stripe Checkout with another pattern
-- do not invent hidden dependencies
+- do not force a production architecture
+- do not add hidden dependencies
 
 Instead:
-- choose the simplest valid path
-- explain the limitation clearly
+- choose the simplest valid demo-first path
+- document the limitation clearly
 - keep changes contained
 
 ---
 
 ## Definition of success
-A good Phase 3 implementation is:
-- correct
-- shippable
-- testable
-- restrained
-- polished without being noisy
-
-A bad Phase 3 implementation is:
-- flashy but fragile
-- over-animated
-- under-tested
-- architecturally confused
-- full of extra features nobody asked for
-
-If code exists that belongs to a later commit scope,
-do not delete or modify it unless required for the current commit.
-Review and integrate it during the correct commit phase.
-
-UI components must not contain cart business logic.
-Cart state changes must go through the cart store.
-
-Styling Principles
-
-1. UI must remain functional without final design polish.
-2. Structural layout styling is allowed during component commits.
-3. Visual polish, micro-interactions, and design refinement must be deferred to the final UI phase.
-4. No redesign of existing layout during feature commits.
+Phase 3 is successful when the demo feels convincing quickly:
+- presentation quality is strong
+- artist-focused storytelling is clear
+- interactions feel believable
+- placeholders are honest and lightweight
+- accessibility and performance remain acceptable
