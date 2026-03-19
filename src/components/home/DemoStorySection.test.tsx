@@ -10,10 +10,11 @@ describe("DemoStorySection", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: /More than merch\. A living platform for releases, shows, and culture\./i,
+        name: /Not just merch\. A sharper home for releases, live moments, and culture\./i,
       })
     ).toBeInTheDocument();
-    expect(screen.getByText(/artist world/i)).toBeInTheDocument();
+    expect(screen.getByText(/artist platform/i)).toBeInTheDocument();
+    expect(screen.getByText("Live Dates")).toBeInTheDocument();
     expect(screen.getByText(/Why This Demo Lands/i)).toBeInTheDocument();
   });
 });

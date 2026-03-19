@@ -3,13 +3,15 @@ export interface DemoStorySectionData {
   headline: string;
   supportingCopy: string;
   proofLine: string;
+  highlights: string[];
 }
 
 export const demoStory: DemoStorySectionData = {
-  sectionLabel: "Platform Story",
-  headline: "More than merch. A living platform for releases, shows, and culture.",
+  sectionLabel: "Platform Vision",
+  headline: "Not just merch. A sharper home for releases, live moments, and culture.",
   supportingCopy:
-    "This demo frames the site as an artist world: music, live moments, community signals, and product drops working as one platform instead of disconnected pages.",
+    "This demo positions Streetshop as an artist platform: music, live dates, cultural signals, and product drops working together instead of living on disconnected pages.",
   proofLine:
-    "The sales story is simple: update the content, shift the campaign focus, and the platform moves with the artist.",
+    "The pitch is simple: one premium system that can flex from release campaigns to merch drops without losing the artist identity.",
+  highlights: ["Releases", "Live Dates", "Merch Drops", "Fan Signals"],
 };

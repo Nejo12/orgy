@@ -5,12 +5,14 @@ export interface HomepageFooterLink {
 
 export interface HomepageFooterData {
   artistName: string;
+  brandLine: string;
   socialLinks: HomepageFooterLink[];
   copyright: string;
 }
 
 export const homepageFooter: HomepageFooterData = {
   artistName: "King Orgasmus",
+  brandLine: "Music, merch, releases, and presence built into one premium artist platform.",
   socialLinks: [
     { label: "Instagram", href: "#instagram-artist" },
     { label: "Spotify", href: "#spotify-artist" },
