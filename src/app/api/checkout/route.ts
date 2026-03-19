@@ -147,25 +147,36 @@ export async function POST(request: Request) {
     });
 
     const baseUrl = buildBaseUrl(request);
-    const stripe = getStripeServerClient();
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      line_items: lineItems,
-      success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${baseUrl}/cart?checkout=cancelled`,
-      locale: "de",
-      metadata: {
-        source: "streetshop-cart",
-        cartSize: String(normalizedItems.length),
-      },
-    });
+    try {
+      const stripe = getStripeServerClient();
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        line_items: lineItems,
+        success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${baseUrl}/cart?checkout=cancelled`,
+        locale: "de",
+        metadata: {
+          source: "streetshop-cart",
+          cartSize: String(normalizedItems.length),
+        },
+      });
 
-    if (!session.url) {
-      return NextResponse.json({ error: "Stripe Checkout URL fehlt" }, { status: 500 });
+      if (!session.url) {
+        return NextResponse.json({ error: "Stripe Checkout URL fehlt" }, { status: 500 });
+      }
+
+      return NextResponse.json({ sessionId: session.id, url: session.url });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message === "Missing STRIPE_SECRET_KEY") {
+        const demoSessionId = `demo_${Date.now()}`;
+        const url = `${baseUrl}/checkout?demo=1&session_id=${encodeURIComponent(demoSessionId)}`;
+        return NextResponse.json({ sessionId: demoSessionId, url });
+      }
+
+      throw error;
     }
-
-    return NextResponse.json({ sessionId: session.id, url: session.url });
   } catch (error) {
     if (error instanceof CheckoutBadRequestError) {
       return NextResponse.json({ error: error.message }, { status: 400 });

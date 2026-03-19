@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import Header from "./Header";
 import { useCartStore } from "@/store/cartStore";
@@ -67,5 +67,42 @@ describe("Header cart badge", () => {
     });
 
     expect(screen.getByRole("dialog", { name: "Warenkorb" })).toBeInTheDocument();
+  });
+
+  it("toggles the search panel and closes it on escape", async () => {
+    render(<Header />);
+
+    const searchButton = screen.getByRole("button", { name: "Suche öffnen" });
+    fireEvent.click(searchButton);
+
+    expect(searchButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Suche nach Produkten")).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText("Suche nach Produkten")).not.toBeInTheDocument();
+    });
+  });
+
+  it("opens the mobile menu, locks scroll, and closes search when the menu opens", async () => {
+    render(<Header />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Suche öffnen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Menü öffnen" }));
+
+    expect(screen.getAllByRole("button", { name: "Menü schließen" })).toHaveLength(2);
+    expect(document.getElementById("mobile-navigation")).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
+    await waitFor(() => {
+      expect(screen.queryByLabelText("Suche nach Produkten")).not.toBeInTheDocument();
+    });
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(document.getElementById("mobile-navigation")).not.toBeInTheDocument();
+      expect(document.body.style.overflow).toBe("");
+    });
   });
 });

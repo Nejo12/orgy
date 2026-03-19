@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Heart, ImageOff } from "lucide-react";
 import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import { AddToCartButton } from "@/components/cart";
 import { useState } from "react";
+import { smoothEasing } from "@/lib/animations";
 
 interface ProductCardProps {
   product: Product;
@@ -19,6 +20,7 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
   const [imageIndex, setImageIndex] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const images = product.images ?? [];
+  const prefersReducedMotion = useReducedMotion();
 
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
   const discountPercentage = hasDiscount
@@ -51,9 +53,23 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
       ? product.shortDescription
       : "Keine Beschreibung verfügbar.";
 
+  const revealMotionProps = prefersReducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 18, scale: 0.995 },
+        whileInView: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.45, ease: smoothEasing },
+        },
+        viewport: { once: true, amount: 0.2 },
+      };
+
   return (
     <Link href={`/produkte/${slugValue}`}>
       <motion.div
+        {...revealMotionProps}
         whileHover={{ scale: 1.03 }}
         transition={{ duration: 0.2 }}
         className="group bg-concrete-900 border-concrete-800 relative flex h-full flex-col overflow-hidden border"

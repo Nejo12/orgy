@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { fetchProductsMock, createSessionMock } = vi.hoisted(() => ({
+const { fetchProductsMock, createSessionMock, stripeSecretMissing } = vi.hoisted(() => ({
   fetchProductsMock: vi.fn(),
   createSessionMock: vi.fn(),
+  stripeSecretMissing: { current: false },
 }));
 
 vi.mock("@/lib/sanity/client", () => ({
@@ -12,13 +13,19 @@ vi.mock("@/lib/sanity/client", () => ({
 }));
 
 vi.mock("@/lib/stripe", () => ({
-  getStripeServerClient: () => ({
-    checkout: {
-      sessions: {
-        create: createSessionMock,
+  getStripeServerClient: () => {
+    if (stripeSecretMissing.current) {
+      throw new Error("Missing STRIPE_SECRET_KEY");
+    }
+
+    return {
+      checkout: {
+        sessions: {
+          create: createSessionMock,
+        },
       },
-    },
-  }),
+    };
+  },
 }));
 
 import { POST } from "./route";
@@ -27,6 +34,7 @@ describe("POST /api/checkout", () => {
   beforeEach(() => {
     fetchProductsMock.mockReset();
     createSessionMock.mockReset();
+    stripeSecretMissing.current = false;
   });
 
   it("rejects invalid payload", async () => {
@@ -109,5 +117,38 @@ describe("POST /api/checkout", () => {
     const stripeInput = createSessionMock.mock.calls[0][0];
     expect(stripeInput.line_items[0].price_data.unit_amount).toBe(1999);
     expect(stripeInput.line_items[0].quantity).toBe(2);
+  });
+
+  it("returns a demo checkout URL when Stripe is not configured", async () => {
+    stripeSecretMissing.current = true;
+
+    fetchProductsMock.mockResolvedValue([
+      {
+        _id: "product-1",
+        name: "Test Shirt",
+        price: 19.99,
+        imageUrl: "https://cdn.example.com/image.jpg",
+        variants: [],
+      },
+    ]);
+
+    const request = new Request("http://localhost:3000/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: [{ productId: "product-1", quantity: 2 }],
+      }),
+    });
+
+    const response = await POST(request);
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.sessionId).toMatch(/^demo_/);
+    expect(body.url).toContain("/checkout?demo=1&session_id=");
+
+    const url = new URL(body.url);
+    expect(url.searchParams.get("session_id")).toBe(body.sessionId);
+    expect(createSessionMock).not.toHaveBeenCalled();
   });
 });

@@ -79,15 +79,23 @@ if (typeof window !== "undefined") {
 }
 
 // Mock IntersectionObserver
-global.IntersectionObserver = class IntersectionObserver {
-  constructor() {}
+class IntersectionObserverMock implements IntersectionObserver {
+  root: Element | null = null;
+  rootMargin = "";
+  thresholds: ReadonlyArray<number> = [];
+
+  constructor(_callback: IntersectionObserverCallback, _options?: IntersectionObserverInit) {}
   disconnect() {}
-  observe() {}
-  takeRecords() {
+  observe(_target: Element) {}
+  takeRecords(): IntersectionObserverEntry[] {
     return [];
   }
-  unobserve() {}
-} as any;
+  unobserve(_target: Element) {}
+}
+
+(
+  globalThis as unknown as { IntersectionObserver: typeof IntersectionObserver }
+).IntersectionObserver = IntersectionObserverMock;
 
 // Mock localStorage
 const localStorageMock = (() => {

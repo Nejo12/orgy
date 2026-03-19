@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import { ProductImage } from "@/types";
+import { smoothEasing } from "@/lib/animations";
 
 interface ProductGalleryProps {
   images: ProductImage[];
@@ -16,6 +17,7 @@ export default function ProductGallery({ images, productName }: ProductGalleryPr
   const [isZoomed, setIsZoomed] = useState(false);
   const selectedImage = images[selectedIndex];
   const selectedImageUrl = selectedImage?.url || selectedImage?.asset?.url;
+  const prefersReducedMotion = useReducedMotion();
 
   const handlePrevious = () => {
     setSelectedIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -33,8 +35,21 @@ export default function ProductGallery({ images, productName }: ProductGalleryPr
     );
   }
 
+  const revealMotionProps = prefersReducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 14, scale: 0.995 },
+        whileInView: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.45, ease: smoothEasing },
+        },
+        viewport: { once: true, amount: 0.2 },
+      };
+
   return (
-    <div className="space-y-4">
+    <motion.div {...revealMotionProps} className="space-y-4">
       {/* Main Image */}
       <div className="bg-concrete-800 group relative aspect-square overflow-hidden">
         <AnimatePresence mode="wait">
@@ -131,6 +146,6 @@ export default function ProductGallery({ images, productName }: ProductGalleryPr
           })}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -50,7 +50,7 @@ export default function HomeSectionNav() {
   }, []);
 
   return (
-    <div className="sticky top-3 z-30 -mt-4 px-4 md:top-5">
+    <div className="sticky top-[112px] z-30 -mt-4 px-4">
       <div className="container mx-auto">
         <nav
           aria-label="Homepage sections"

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { ProductGrid, ProductFilters, ProductSortWrapper } from "@/components/product";
 import { CATEGORIES } from "@/lib/constants";
 import { authenticatedClient } from "@/lib/sanity/client";
-import { Product, ProductListingParams } from "@/types";
+import { Product, ProductListingParams, type ProductSortOption } from "@/types";
 
 interface ProductsPageProps {
   searchParams: Promise<{
@@ -17,6 +17,20 @@ interface ProductsPageProps {
     sort?: string;
     page?: string;
   }>;
+}
+
+const productSortOptions: ProductSortOption[] = [
+  "newest",
+  "price-asc",
+  "price-desc",
+  "name-asc",
+  "name-desc",
+  "bestseller",
+];
+
+function isProductSortOption(value: string | undefined): value is ProductSortOption {
+  if (!value) return false;
+  return productSortOptions.includes(value as ProductSortOption);
 }
 
 async function getProducts(params: ProductListingParams): Promise<Product[]> {
@@ -148,8 +162,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const params = await searchParams;
 
   // Parse search params into filters
+  const sort: ProductSortOption = isProductSortOption(params.sort) ? params.sort : "newest";
   const filters: ProductListingParams = {
-    sort: (params.sort as any) || "newest",
+    sort,
     filters: {
       category: params.category,
       minPrice: params.minPrice ? parseFloat(params.minPrice) : undefined,
@@ -182,7 +197,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           {/* Filters Sidebar */}
           <aside>
             <Suspense fallback={<FiltersSkeleton />}>
-              <ProductFilters />
+              <ProductFilters categories={CATEGORIES.map((c) => ({ id: c.id, name: c.name }))} />
             </Suspense>
           </aside>
 

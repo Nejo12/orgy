@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { VariantSelector, QuantitySelector } from "@/components/product";
 import { AddToCartButton } from "@/components/cart";
 import { Button } from "@/components/ui";
 import { Product, ProductVariant } from "@/types";
+import { smoothEasing } from "@/lib/animations";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -26,9 +28,23 @@ export default function ProductDetailClient({
   );
   const [quantity, setQuantity] = useState(1);
   const requiresVariantSelection = variants.length > 0;
+  const prefersReducedMotion = useReducedMotion();
+
+  const revealMotionProps = prefersReducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 12, scale: 0.995 },
+        whileInView: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.45, ease: smoothEasing },
+        },
+        viewport: { once: true, amount: 0.2 },
+      };
 
   return (
-    <>
+    <motion.div {...revealMotionProps}>
       {/* Variant Selector */}
       {!isOutOfStock && variants.length > 0 && (
         <div className="mb-6">
@@ -66,6 +82,6 @@ export default function ProductDetailClient({
           <span className="text-xl">♡</span>
         </Button>
       </div>
-    </>
+    </motion.div>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { X, SlidersHorizontal } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Input } from "@/components/ui";
 import { SIZES, COLORS } from "@/lib/constants";
 
@@ -24,10 +25,116 @@ export default function ProductFilters({ onFilterChange, categories }: ProductFi
   const [isOpen, setIsOpen] = useState(false);
   const [filters, setFilters] = useState<FilterState>({});
 
-  const handleFilterChange = (key: keyof FilterState, value: any) => {
-    const newFilters = { ...filters, [key]: value };
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const validSizes = useMemo(() => new Set<string>(SIZES.clothing), []);
+  const validColors = useMemo(() => new Set<string>(COLORS.map((c) => c.name)), []);
+
+  const sanitizeNumber = (raw: string | null): number | undefined => {
+    if (!raw) return undefined;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) return undefined;
+    return parsed;
+  };
+
+  // Sync initial filter state from URL query params.
+  useEffect(() => {
+    const next: FilterState = {};
+
+    const category = searchParams.get("category");
+    if (category) next.category = category;
+
+    const minPrice = sanitizeNumber(searchParams.get("minPrice"));
+    if (minPrice !== undefined) next.minPrice = minPrice;
+
+    const maxPrice = sanitizeNumber(searchParams.get("maxPrice"));
+    if (maxPrice !== undefined) next.maxPrice = maxPrice;
+
+    const sizesParam = searchParams.get("sizes");
+    if (sizesParam) {
+      const selectedSizes = sizesParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .filter((s) => validSizes.has(s));
+
+      if (selectedSizes.length > 0) next.sizes = selectedSizes;
+    }
+
+    const colorsParam = searchParams.get("colors");
+    if (colorsParam) {
+      const selectedColors = colorsParam
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean)
+        .filter((c) => validColors.has(c));
+
+      if (selectedColors.length > 0) next.colors = selectedColors;
+    }
+
+    if (searchParams.get("inStock") === "true") next.inStock = true;
+    if (searchParams.get("onSale") === "true") next.onSale = true;
+
+    setFilters(next);
+    onFilterChange?.(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams.toString()]);
+
+  const pushFiltersToUrl = (nextFilters: FilterState) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (nextFilters.category) {
+      params.set("category", nextFilters.category);
+    } else {
+      params.delete("category");
+    }
+
+    if (nextFilters.minPrice !== undefined) {
+      params.set("minPrice", String(nextFilters.minPrice));
+    } else {
+      params.delete("minPrice");
+    }
+
+    if (nextFilters.maxPrice !== undefined) {
+      params.set("maxPrice", String(nextFilters.maxPrice));
+    } else {
+      params.delete("maxPrice");
+    }
+
+    if (nextFilters.sizes && nextFilters.sizes.length > 0) {
+      params.set("sizes", nextFilters.sizes.join(","));
+    } else {
+      params.delete("sizes");
+    }
+
+    if (nextFilters.colors && nextFilters.colors.length > 0) {
+      params.set("colors", nextFilters.colors.join(","));
+    } else {
+      params.delete("colors");
+    }
+
+    if (nextFilters.inStock) {
+      params.set("inStock", "true");
+    } else {
+      params.delete("inStock");
+    }
+
+    if (nextFilters.onSale) {
+      params.set("onSale", "true");
+    } else {
+      params.delete("onSale");
+    }
+
+    const queryString = params.toString();
+    router.push(queryString ? `/produkte?${queryString}` : "/produkte");
+  };
+
+  const handleFilterChange = <K extends keyof FilterState>(key: K, value: FilterState[K]): void => {
+    const newFilters: FilterState = { ...filters, [key]: value };
     setFilters(newFilters);
     onFilterChange?.(newFilters);
+    pushFiltersToUrl(newFilters);
   };
 
   const handleSizeToggle = (size: string) => {
@@ -47,8 +154,10 @@ export default function ProductFilters({ onFilterChange, categories }: ProductFi
   };
 
   const clearFilters = () => {
-    setFilters({});
-    onFilterChange?.({});
+    const next: FilterState = {};
+    setFilters(next);
+    onFilterChange?.(next);
+    pushFiltersToUrl(next);
   };
 
   const activeFilterCount = Object.keys(filters).filter(

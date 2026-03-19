@@ -3,16 +3,18 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "next dev",
+    "dev:clean": "rm -rf .next && next dev",
     "build": "cross-env NODE_ENV=production next build",
-    "start": "next start",
     "lint": "echo \"Linting skipped - using typecheck instead\" && npm run typecheck",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json,md}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json,md}\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
+    "test:run": "vitest run",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
     "test:watch": "vitest --watch",
+    "verify": "npm run lint && npm run format:check && npm run test:run && npm run build",
     "scrape:categories": "tsx scripts/scrape/fetch-category-pages.ts",
     "scrape:products": "tsx scripts/scrape/fetch-product-pages.ts",
     "transform:sanity": "tsx scripts/scrape/transform-to-sanity.ts",
@@ -21,6 +23,9 @@
     "sanity": "cd sanity && sanity dev",
     "sanity:build": "cd sanity && sanity build",
     "sanity:deploy": "cd sanity && sanity deploy"
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
   },
   "repository": {
     "type": "git",

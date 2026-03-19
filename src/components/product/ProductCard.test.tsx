@@ -17,10 +17,12 @@ vi.mock("next/image", () => ({
 vi.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ...props }: { children: ReactNode; [key: string]: unknown }) => {
-      const { whileHover, initial, animate, exit, transition, ...domProps } = props;
+      const { whileHover, initial, whileInView, viewport, animate, exit, transition, ...domProps } =
+        props;
       return <div {...domProps}>{children}</div>;
     },
   },
+  useReducedMotion: () => false,
 }));
 
 vi.mock("@/components/cart", () => ({

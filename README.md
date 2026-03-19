@@ -163,6 +163,7 @@ orgy/
 ```bash
 # Development
 npm run dev              # Start dev server (localhost:3000)
+npm run dev:clean        # Clear .next cache and start dev server
 
 # Production
 npm run build            # Build for production
@@ -170,15 +171,23 @@ npm start                # Start production server
 
 # Code Quality
 npm run lint             # Run ESLint
-npm run lint:fix         # Fix ESLint errors
 npm run format           # Format code with Prettier
 npm run format:check     # Check code formatting
 npm run typecheck        # Run TypeScript type checking
+npm run test:run         # Run tests once (non-watch)
+npm run verify           # Lint + format check + tests + build
 
 # Sanity CMS (coming soon)
 npm run sanity           # Start Sanity Studio
 npm run sanity:deploy    # Deploy Sanity Studio
 ```
+
+### Hot Reload / Fast Refresh
+
+Use `npm run dev` while coding.
+
+- `npm start` runs `next start` (production mode), so hot reload is disabled there by design.
+- If Fast Refresh appears stuck in development, run `npm run dev:clean`.
 
 ## 🎯 Roadmap
 
