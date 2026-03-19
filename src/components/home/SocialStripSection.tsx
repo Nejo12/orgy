@@ -2,18 +2,31 @@ import Image from "next/image";
 import Link from "next/link";
 import type { SocialAction, SocialFeedSectionData, SocialPost } from "@/data/socialFeed";
 import RevealInView from "./RevealInView";
+import {
+  homeCtaBaseClasses,
+  homeCtaClasses,
+  homeEyebrowAccentClasses,
+  homeEyebrowClasses,
+  homeInteractiveCardClasses,
+  homeMediaFrameClasses,
+  homeMetricTileClasses,
+  homeSectionMetaClasses,
+  homeSectionIntroClasses,
+  homeSectionPanelClasses,
+  homeSectionCopyClasses,
+  homeSectionHeadingClasses,
+  homeSectionShellClasses,
+  homeSoftHoverClasses,
+} from "./styles";
 
 interface SocialStripSectionProps {
   feed: SocialFeedSectionData;
 }
 
 const actionClasses: Record<SocialAction["variant"], string> = {
-  primary:
-    "border-street-red/90 bg-street-red text-street-white hover:bg-street-red/90 shadow-[0_18px_42px_rgba(227,30,36,0.24)] border",
-  secondary:
-    "bg-street-yellow text-street-black hover:bg-street-yellow/90 shadow-[0_16px_36px_rgba(255,198,0,0.18)]",
-  ghost:
-    "border-concrete-700 text-street-white hover:border-white/20 hover:bg-white/5 border bg-street-black/30",
+  primary: homeCtaClasses.primary,
+  secondary: homeCtaClasses.accent,
+  ghost: homeCtaClasses.secondary,
 };
 
 const accentClasses: Record<SocialPost["accent"], string> = {
@@ -27,26 +40,27 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
     <section
       id="social-strip"
       aria-labelledby="social-strip-heading"
-      className="bg-street-black relative scroll-mt-28 border-t border-white/6 py-16 md:py-20"
+      className={`bg-street-black ${homeSectionShellClasses}`}
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.05),_transparent_25%),linear-gradient(180deg,_rgba(20,20,20,0.94),_rgba(10,10,10,1))]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[radial-gradient(circle,_rgba(255,255,255,0.05),_transparent_68%)] blur-3xl" />
 
       <RevealInView className="relative container mx-auto px-4" delay={0.06}>
-        <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
+        <div className={homeSectionIntroClasses}>
           <div className="max-w-2xl">
-            <p className="text-street-red mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
+            <p className={homeEyebrowClasses}>
+              <span className={homeEyebrowAccentClasses} />
               {feed.sectionLabel}
             </p>
-            <h2
-              id="social-strip-heading"
-              className="font-bebas text-street-white text-5xl leading-[0.88] uppercase md:text-[4.8rem]"
-            >
+            <h2 id="social-strip-heading" className={homeSectionHeadingClasses}>
               {feed.heading}
             </h2>
-            <p className="text-concrete-300 mt-4 text-lg leading-relaxed">{feed.supportingCopy}</p>
+            <p className={homeSectionCopyClasses}>{feed.supportingCopy}</p>
           </div>
 
-          <div className="border-concrete-800 bg-concrete-950/66 flex flex-col gap-4 border px-5 py-5 shadow-[0_24px_70px_rgba(0,0,0,0.2)] backdrop-blur-sm md:max-w-md md:items-end">
+          <div
+            className={`${homeSectionPanelClasses} ${homeSoftHoverClasses} flex flex-col gap-4 md:max-w-md md:items-end`}
+          >
             <p className="text-concrete-500 self-start text-[11px] font-semibold tracking-[0.32em] uppercase">
               Platform Links
             </p>
@@ -54,7 +68,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
               <Link
                 key={action.label}
                 href={action.href}
-                className={`${actionClasses[action.variant]} inline-flex min-w-[188px] items-center justify-center px-6 py-4 text-[11px] font-bold tracking-[0.28em] uppercase transition-[background-color,border-color,color,transform,box-shadow] duration-300 hover:-translate-y-0.5`}
+                className={`${homeCtaBaseClasses} ${actionClasses[action.variant]} w-full sm:w-auto`}
               >
                 {action.label}
               </Link>
@@ -66,7 +80,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
           {feed.posts.map((post) => (
             <article
               key={post.id}
-              className="border-concrete-800 bg-concrete-900/78 group relative overflow-hidden border p-5 shadow-[0_28px_70px_rgba(0,0,0,0.24)] backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-white/15 hover:shadow-[0_38px_96px_rgba(0,0,0,0.32)]"
+              className={`premium-shimmer group relative overflow-hidden border border-white/10 bg-[linear-gradient(180deg,rgba(24,24,24,0.84),rgba(10,10,10,0.95))] p-5 shadow-[0_28px_78px_rgba(0,0,0,0.26)] backdrop-blur-md ${homeInteractiveCardClasses}`}
             >
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${accentClasses[post.accent]}`}
@@ -76,19 +90,22 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
               <div className="relative">
                 <div className="mb-7 flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
+                    <p className={homeSectionMetaClasses}>
+                      <span className={homeEyebrowAccentClasses} />
                       {post.platform}
                     </p>
                     <p className="text-street-white mt-2 text-sm font-semibold tracking-[0.22em] uppercase">
                       {post.format}
                     </p>
                   </div>
-                  <span className="border-concrete-700 text-concrete-300 inline-flex border px-2 py-1 text-[11px] font-semibold tracking-[0.2em] uppercase">
+                  <span className="text-concrete-200 inline-flex border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold tracking-[0.2em] uppercase shadow-[0_10px_24px_rgba(0,0,0,0.14)]">
                     Live
                   </span>
                 </div>
 
-                <div className="border-concrete-800 relative mb-6 aspect-[4/5] overflow-hidden border shadow-[0_18px_44px_rgba(0,0,0,0.16)]">
+                <div
+                  className={`border-concrete-800 relative mb-6 aspect-[4/5] overflow-hidden rounded-[1.45rem] border shadow-[0_18px_44px_rgba(0,0,0,0.16)] ${homeMediaFrameClasses}`}
+                >
                   <Image
                     src={post.image.src}
                     alt={post.image.alt}
@@ -103,7 +120,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
                       @{post.platform.toLowerCase()} / demo
                     </p>
                     <div>
-                      <h3 className="font-bebas text-street-white text-[2.45rem] leading-[0.9] uppercase">
+                      <h3 className="font-bebas text-street-white text-[2.35rem] leading-[0.88] uppercase md:text-[2.65rem]">
                         {post.title}
                       </h3>
                       <p className="text-concrete-300 mt-3 text-sm leading-relaxed">
@@ -114,7 +131,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="border-concrete-800 bg-street-black/52 border p-3">
+                  <div className={`${homeMetricTileClasses} p-3`}>
                     <p className="text-concrete-500 text-[11px] tracking-[0.25em] uppercase">
                       {post.metrics.primaryLabel}
                     </p>
@@ -122,7 +139,7 @@ export default function SocialStripSection({ feed }: SocialStripSectionProps) {
                       {post.metrics.primaryValue}
                     </p>
                   </div>
-                  <div className="border-concrete-800 bg-street-black/52 border p-3">
+                  <div className={`${homeMetricTileClasses} p-3`}>
                     <p className="text-concrete-500 text-[11px] tracking-[0.25em] uppercase">
                       {post.metrics.secondaryLabel}
                     </p>

@@ -2,18 +2,28 @@ import Image from "next/image";
 import Link from "next/link";
 import type { FeaturedRelease, ReleaseAction } from "@/data/featuredRelease";
 import RevealInView from "./RevealInView";
+import {
+  homeCtaBaseClasses,
+  homeCtaClasses,
+  homeEyebrowAccentClasses,
+  homeEyebrowClasses,
+  homeMediaFrameClasses,
+  homeSectionCopyClasses,
+  homeSectionHeadingClasses,
+  homeSectionMetaClasses,
+  homeSectionPanelClasses,
+  homeSectionShellClasses,
+  homeSoftHoverClasses,
+} from "./styles";
 
 interface FeaturedReleaseSectionProps {
   release: FeaturedRelease;
 }
 
 const actionClasses: Record<ReleaseAction["variant"], string> = {
-  primary:
-    "border-street-red/90 bg-street-red text-street-white hover:bg-street-red/90 shadow-[0_18px_42px_rgba(227,30,36,0.24)] border",
-  secondary:
-    "bg-street-yellow text-street-black hover:bg-street-yellow/90 shadow-[0_16px_36px_rgba(255,198,0,0.18)]",
-  ghost:
-    "border-concrete-700 text-street-white hover:border-white/20 hover:bg-white/5 border bg-street-black/30",
+  primary: homeCtaClasses.primary,
+  secondary: homeCtaClasses.accent,
+  ghost: homeCtaClasses.secondary,
 };
 
 export default function FeaturedReleaseSection({ release }: FeaturedReleaseSectionProps) {
@@ -21,14 +31,17 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
     <section
       id="featured-release"
       aria-labelledby="featured-release-heading"
-      className="bg-concrete-950 relative scroll-mt-28 overflow-hidden border-t border-white/6 py-16 md:py-20"
+      className={`bg-concrete-950 ${homeSectionShellClasses}`}
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,198,0,0.08),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(227,30,36,0.16),_transparent_36%),linear-gradient(180deg,_rgba(24,24,24,0.96),_rgba(14,14,14,1))]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[radial-gradient(circle,_rgba(255,198,0,0.05),_transparent_68%)] blur-3xl" />
 
       <RevealInView className="relative container mx-auto px-4" delay={0.05}>
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
-          <div className="relative mx-auto w-full max-w-[31rem]">
-            <div className="border-concrete-800 from-concrete-900 to-street-black relative aspect-square overflow-hidden border bg-gradient-to-br p-5 shadow-[0_42px_120px_rgba(0,0,0,0.62)] transition-transform duration-300 hover:-translate-y-1">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
+          <div className="relative mx-auto w-full max-w-[31rem] md:max-w-[33rem]">
+            <div
+              className={`border-concrete-800 from-concrete-900 to-street-black premium-shimmer relative aspect-square overflow-hidden rounded-[1.75rem] border bg-gradient-to-br p-5 shadow-[0_42px_120px_rgba(0,0,0,0.62)] ${homeMediaFrameClasses}`}
+            >
               <Image
                 src={release.artwork.src ?? "/artist-assets/releases/featured-release-eros.jpg"}
                 alt={release.artwork.alt}
@@ -62,24 +75,21 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
           </div>
 
           <div className="max-w-2xl">
-            <p className="text-street-yellow mb-3 text-sm font-semibold tracking-[0.35em] uppercase">
+            <p className={homeEyebrowClasses}>
+              <span className={homeEyebrowAccentClasses} />
               {release.sectionLabel}
             </p>
-            <h2
-              id="featured-release-heading"
-              className="font-bebas text-street-white text-5xl leading-[0.88] uppercase md:text-[4.8rem]"
-            >
+            <h2 id="featured-release-heading" className={homeSectionHeadingClasses}>
               {release.title}
             </h2>
-            <p className="text-concrete-500 mt-3 text-sm tracking-[0.28em] uppercase">
+            <p className={homeSectionMetaClasses}>
+              <span className={homeEyebrowAccentClasses} />
               {release.releaseNote}
             </p>
-            <p className="text-concrete-300 mt-5 max-w-[41rem] text-lg leading-relaxed">
-              {release.supportingCopy}
-            </p>
+            <p className={`${homeSectionCopyClasses} mt-5`}>{release.supportingCopy}</p>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="border-concrete-800 bg-street-black/46 border px-5 py-5 shadow-[0_20px_56px_rgba(0,0,0,0.16)]">
+              <div className={`${homeSectionPanelClasses} ${homeSoftHoverClasses} px-5 py-5`}>
                 <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
                   Positioning
                 </p>
@@ -87,7 +97,7 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
                   Music, merch, and visuals aligned
                 </p>
               </div>
-              <div className="border-concrete-800 bg-street-black/46 border px-5 py-5 shadow-[0_20px_56px_rgba(0,0,0,0.16)]">
+              <div className={`${homeSectionPanelClasses} ${homeSoftHoverClasses} px-5 py-5`}>
                 <p className="text-concrete-500 text-xs font-semibold tracking-[0.35em] uppercase">
                   Demo Role
                 </p>
@@ -102,7 +112,7 @@ export default function FeaturedReleaseSection({ release }: FeaturedReleaseSecti
                 <Link
                   key={action.label}
                   href={action.href}
-                  className={`${actionClasses[action.variant]} inline-flex min-w-[188px] items-center justify-center px-6 py-4 text-[11px] font-bold tracking-[0.28em] uppercase transition-[background-color,border-color,color,transform,box-shadow] duration-300 hover:-translate-y-0.5`}
+                  className={`${homeCtaBaseClasses} ${actionClasses[action.variant]} w-full sm:w-auto`}
                 >
                   {action.label}
                 </Link>

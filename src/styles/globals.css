@@ -10,6 +10,12 @@
     --font-inter:
       "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-bebas: "Bebas Neue", "Arial Narrow", sans-serif;
+    --home-bg: #070707;
+    --home-surface: rgba(20, 20, 20, 0.82);
+    --home-surface-strong: rgba(12, 12, 12, 0.94);
+    --home-line: rgba(255, 255, 255, 0.08);
+    --home-red-glow: rgba(227, 30, 36, 0.18);
+    --home-yellow-glow: rgba(255, 198, 0, 0.12);
   }
 
   * {
@@ -17,14 +23,51 @@
   }
 
   body {
-    background-color: #0a0a0a; /* street-black */
+    background:
+      radial-gradient(circle at top, rgba(255, 255, 255, 0.04), transparent 18%),
+      linear-gradient(180deg, #0c0c0c 0%, #070707 52%, #050505 100%);
     color: #fafafa; /* street-white */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+    background-size: 84px 84px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.42), transparent 88%);
+    opacity: 0.22;
+  }
+
   html {
     scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background: rgba(227, 30, 36, 0.42);
+    color: #fafafa;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .premium-shimmer::after {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    body::before {
+      background-size: 58px 58px;
+      opacity: 0.14;
+    }
   }
 }
 
@@ -111,6 +154,108 @@
   .product-card:hover {
     transform: scale(1.05);
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); /* shadow-2xl */
+  }
+
+  .premium-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .premium-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.05) 38%,
+      rgba(255, 255, 255, 0.1) 50%,
+      transparent 62%
+    );
+    opacity: 0;
+    transform: translateX(-18%) skewX(-14deg);
+    transition:
+      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .premium-shimmer:hover::after {
+      opacity: 1;
+      transform: translateX(18%) skewX(-14deg);
+    }
+  }
+
+  .premium-shimmer:focus-within::after {
+    opacity: 1;
+    transform: translateX(14%) skewX(-14deg);
+  }
+
+  .home-stage {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(circle at 14% 9%, rgba(227, 30, 36, 0.18), transparent 24%),
+      radial-gradient(circle at 82% 14%, rgba(255, 198, 0, 0.1), transparent 24%),
+      radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.035), transparent 26%),
+      linear-gradient(180deg, rgba(13, 13, 13, 0.98), rgba(8, 8, 8, 1));
+  }
+
+  .home-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.05), transparent 16%),
+      radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.045), transparent 18%),
+      linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.12) 100%);
+    opacity: 0.9;
+    z-index: 0;
+  }
+
+  .home-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.03), transparent 18%),
+      linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.2) 100%);
+    mix-blend-mode: screen;
+    opacity: 0.5;
+    z-index: 0;
+  }
+
+  .home-stage-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 132px 132px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.5), transparent 92%);
+    opacity: 0.34;
+    z-index: 0;
+  }
+
+  .home-stage-glow {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 9rem;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(227, 30, 36, 0.08), transparent 64%);
+    filter: blur(48px);
+    z-index: 0;
+  }
+
+  @media (max-width: 767px) {
+    .home-stage-grid {
+      background-size: 92px 92px;
+      opacity: 0.24;
+    }
   }
 }
 
