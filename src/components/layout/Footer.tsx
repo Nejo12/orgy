@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Zap } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
+/* ─── Glitch Text ─── */
 function GlitchText({ text, className = "" }: { text: string; className?: string }) {
   const [glitching, setGlitching] = useState(false);
 
@@ -32,8 +33,9 @@ function GlitchText({ text, className = "" }: { text: string; className?: string
         <>
           <span
             aria-hidden
-            className="text-street-red/70 pointer-events-none absolute inset-0"
+            className="pointer-events-none absolute inset-0"
             style={{
+              color: "rgba(227,30,36,0.7)",
               transform: "translate(-3px, 1px)",
               clipPath: "polygon(0 20%, 100% 20%, 100% 45%, 0 45%)",
             }}
@@ -42,8 +44,9 @@ function GlitchText({ text, className = "" }: { text: string; className?: string
           </span>
           <span
             aria-hidden
-            className="text-street-yellow/70 pointer-events-none absolute inset-0"
+            className="pointer-events-none absolute inset-0"
             style={{
+              color: "rgba(255,198,0,0.7)",
               transform: "translate(3px, -1px)",
               clipPath: "polygon(0 55%, 100% 55%, 100% 80%, 0 80%)",
             }}
@@ -56,6 +59,7 @@ function GlitchText({ text, className = "" }: { text: string; className?: string
   );
 }
 
+/* ─── Animated Counter ─── */
 function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: string }) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
@@ -67,16 +71,13 @@ function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: str
         if (entry.isIntersecting && !started.current) {
           started.current = true;
           const steps = 60;
-          const increment = target / steps;
           let current = 0;
           const timer = setInterval(() => {
-            current += increment;
+            current += target / steps;
             if (current >= target) {
               setCount(target);
               clearInterval(timer);
-            } else {
-              setCount(Math.floor(current));
-            }
+            } else setCount(Math.floor(current));
           }, 1800 / steps);
         }
       },
@@ -94,6 +95,7 @@ function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: str
   );
 }
 
+/* ─── Social Icon ─── */
 function SocialIcon({
   href,
   children,
@@ -109,20 +111,59 @@ function SocialIcon({
       target={href.startsWith("http") ? "_blank" : undefined}
       rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
       aria-label={label}
-      className="group hover:border-street-red relative flex h-10 w-10 items-center justify-center overflow-hidden border border-white/10 transition-all duration-300 hover:scale-105"
+      className="group"
+      style={{
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 40,
+        height: 40,
+        overflow: "hidden",
+        border: "1px solid rgba(255,255,255,0.08)",
+        transition: "border-color 0.3s, transform 0.3s",
+        flexShrink: 0,
+      }}
+      onMouseEnter={(e) => {
+        (e.currentTarget as HTMLAnchorElement).style.borderColor = "#E31E24";
+        (e.currentTarget as HTMLAnchorElement).style.transform = "scale(1.08)";
+      }}
+      onMouseLeave={(e) => {
+        (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(255,255,255,0.08)";
+        (e.currentTarget as HTMLAnchorElement).style.transform = "scale(1)";
+      }}
     >
-      <span className="bg-street-red absolute inset-0 origin-bottom scale-y-0 transition-transform duration-300 ease-out group-hover:scale-y-100" />
-      <span className="text-concrete-500 relative z-10 transition-colors duration-300 group-hover:text-white">
+      <span
+        className="absolute inset-0 origin-bottom scale-y-0 transition-transform duration-300 ease-out group-hover:scale-y-100"
+        style={{ background: "#E31E24" }}
+      />
+      <span className="relative z-10 text-[#515151] transition-colors duration-300 group-hover:text-white">
         {children}
       </span>
     </a>
   );
 }
 
+/* ─── Responsive hook ─── */
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    setIsDesktop(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+  return isDesktop;
+}
+
+/* ─── Footer ─── */
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [focused, setFocused] = useState(false);
+  const isDesktopRaw = useIsDesktop();
+  const isDesktop = isDesktopRaw === true;
 
   const footerLinks = {
     shop: [
@@ -155,57 +196,92 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative mt-auto overflow-hidden" style={{ backgroundColor: "#080808" }}>
-      {/* Background grid */}
+    <footer
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        backgroundColor: "#080808",
+        marginTop: "auto",
+      }}
+    >
+      {/* Grid background */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0"
         style={{
+          pointerEvents: "none",
+          position: "absolute",
+          inset: 0,
           backgroundImage:
-            "linear-gradient(rgba(227,30,36,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(227,30,36,0.04) 1px, transparent 1px)",
+            "linear-gradient(rgba(227,30,36,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(227,30,36,0.035) 1px, transparent 1px)",
           backgroundSize: "64px 64px",
         }}
       />
 
       {/* ── STATS BAR ── */}
       <div style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="container mx-auto px-6 py-8">
+        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "2rem 1.5rem" }}>
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
-              gap: "1.5rem",
+              gridTemplateColumns: isDesktop ? "repeat(4, 1fr)" : "repeat(2, 1fr)",
+              gap: "1rem",
             }}
-            className="max-md:grid-cols-2"
           >
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="group relative cursor-default p-5 text-center transition-all duration-500"
-                style={{ border: "1px solid rgba(255,255,255,0.06)" }}
-                onMouseEnter={(e) =>
-                  ((e.currentTarget as HTMLDivElement).style.borderColor = "rgba(227,30,36,0.4)")
-                }
-                onMouseLeave={(e) =>
-                  ((e.currentTarget as HTMLDivElement).style.borderColor = "rgba(255,255,255,0.06)")
-                }
+                style={{
+                  position: "relative",
+                  padding: "1.25rem",
+                  textAlign: "center",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  cursor: "default",
+                  transition: "border-color 0.4s",
+                }}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.borderColor = "rgba(227,30,36,0.35)";
+                  (el.querySelector(".stat-glow") as HTMLElement).style.opacity = "1";
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.borderColor = "rgba(255,255,255,0.06)";
+                  (el.querySelector(".stat-glow") as HTMLElement).style.opacity = "0";
+                }}
               >
                 <div
-                  className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  className="stat-glow"
                   style={{
+                    position: "absolute",
+                    inset: 0,
                     background:
-                      "radial-gradient(ellipse at center, rgba(227,30,36,0.06) 0%, transparent 70%)",
+                      "radial-gradient(ellipse at center, rgba(227,30,36,0.07) 0%, transparent 70%)",
+                    opacity: 0,
+                    transition: "opacity 0.4s",
+                    pointerEvents: "none",
                   }}
                 />
                 <div
-                  className="font-bebas relative text-4xl tabular-nums"
-                  style={{ color: "#E31E24" }}
+                  style={{
+                    fontFamily: "var(--font-bebas), Impact, sans-serif",
+                    fontSize: "2.5rem",
+                    color: "#E31E24",
+                    lineHeight: 1,
+                    position: "relative",
+                  }}
                 >
                   <AnimatedCounter target={stat.value} suffix={stat.suffix} />
                 </div>
                 <div
-                  className="relative mt-1 text-xs font-medium tracking-[0.25em] uppercase"
-                  style={{ color: "#515151" }}
+                  style={{
+                    fontSize: "0.65rem",
+                    fontWeight: 600,
+                    letterSpacing: "0.22em",
+                    textTransform: "uppercase",
+                    color: "#515151",
+                    marginTop: "0.3rem",
+                    position: "relative",
+                  }}
                 >
                   {stat.label}
                 </div>
@@ -217,71 +293,130 @@ export default function Footer() {
 
       {/* ── NEWSLETTER ── */}
       <div style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="container mx-auto px-6 py-20">
-          <div className="mx-auto max-w-2xl">
-            {/* Frame */}
+        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "5rem 1.5rem" }}>
+          <div style={{ maxWidth: 640, margin: "0 auto" }}>
             <div
-              className="relative p-10 text-center md:p-14"
               style={{
+                position: "relative",
+                padding: isDesktop ? "3.5rem" : "2.5rem 1.75rem",
+                textAlign: "center",
                 background:
-                  "linear-gradient(135deg, rgba(227,30,36,0.08) 0%, rgba(0,0,0,0) 50%, rgba(227,30,36,0.04) 100%)",
-                border: "1px solid rgba(227,30,36,0.2)",
+                  "linear-gradient(135deg, rgba(227,30,36,0.07) 0%, rgba(0,0,0,0) 55%, rgba(227,30,36,0.04) 100%)",
+                border: "1px solid rgba(227,30,36,0.18)",
               }}
             >
-              {/* Corner ticks */}
-              {[
-                "top-0 left-0 border-t-2 border-l-2",
-                "top-0 right-0 border-t-2 border-r-2",
-                "bottom-0 left-0 border-b-2 border-l-2",
-                "bottom-0 right-0 border-b-2 border-r-2",
-              ].map((c, i) => (
-                <div key={i} className={`border-street-red absolute h-5 w-5 ${c}`} />
+              {/* Corner accents */}
+              {(
+                [
+                  {
+                    top: -1,
+                    left: -1,
+                    borderTop: "2px solid #E31E24",
+                    borderLeft: "2px solid #E31E24",
+                  },
+                  {
+                    top: -1,
+                    right: -1,
+                    borderTop: "2px solid #E31E24",
+                    borderRight: "2px solid #E31E24",
+                  },
+                  {
+                    bottom: -1,
+                    left: -1,
+                    borderBottom: "2px solid #E31E24",
+                    borderLeft: "2px solid #E31E24",
+                  },
+                  {
+                    bottom: -1,
+                    right: -1,
+                    borderBottom: "2px solid #E31E24",
+                    borderRight: "2px solid #E31E24",
+                  },
+                ] as React.CSSProperties[]
+              ).map((s, i) => (
+                <div
+                  key={i}
+                  aria-hidden
+                  style={{ position: "absolute", width: 20, height: 20, ...s }}
+                />
               ))}
 
               {/* Badge */}
               <div
-                className="mb-4 inline-flex items-center gap-2 rounded-none px-3 py-1"
                 style={{
-                  background: "rgba(255,198,0,0.08)",
-                  border: "1px solid rgba(255,198,0,0.2)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  padding: "0.2rem 0.75rem",
+                  background: "rgba(255,198,0,0.07)",
+                  border: "1px solid rgba(255,198,0,0.18)",
+                  marginBottom: "1rem",
                 }}
               >
-                <Zap size={12} style={{ color: "#FFC600" }} />
+                <Zap size={11} style={{ color: "#FFC600" }} />
                 <span
-                  className="text-[10px] font-bold tracking-[0.35em] uppercase"
-                  style={{ color: "#FFC600" }}
+                  style={{
+                    fontSize: "0.6rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.35em",
+                    textTransform: "uppercase",
+                    color: "#FFC600",
+                  }}
                 >
                   Exklusiv
                 </span>
-                <Zap size={12} style={{ color: "#FFC600" }} />
+                <Zap size={11} style={{ color: "#FFC600" }} />
               </div>
 
-              <h3 className="font-bebas mb-3 text-5xl text-white uppercase">
+              <h3
+                style={{
+                  fontFamily: "var(--font-bebas), Impact, sans-serif",
+                  fontSize: isDesktop ? "3.5rem" : "2.75rem",
+                  color: "#fff",
+                  textTransform: "uppercase",
+                  lineHeight: 1,
+                  marginBottom: "0.75rem",
+                }}
+              >
                 <GlitchText text="Stay Connected" />
               </h3>
 
-              <p className="mb-8 text-sm leading-relaxed" style={{ color: "#818181" }}>
-                Melde dich für unseren Newsletter an und erhalte{" "}
-                <span className="font-semibold" style={{ color: "#E31E24" }}>
-                  10% Rabatt
-                </span>{" "}
-                auf deine erste Bestellung!
+              <p
+                style={{
+                  fontSize: "0.875rem",
+                  color: "#666",
+                  lineHeight: 1.7,
+                  marginBottom: "2rem",
+                }}
+              >
+                Melde dich an und erhalte{" "}
+                <span style={{ color: "#E31E24", fontWeight: 600 }}>10% Rabatt</span> auf deine
+                erste Bestellung!
               </p>
 
               {submitted ? (
                 <div
-                  className="flex items-center justify-center gap-4"
-                  style={{ color: "#FFC600" }}
+                  style={{ display: "flex", alignItems: "center", gap: "1rem", color: "#FFC600" }}
                 >
-                  <div className="h-px flex-1" style={{ background: "rgba(255,198,0,0.3)" }} />
-                  <span className="font-bebas text-2xl tracking-widest uppercase">
+                  <div style={{ flex: 1, height: 1, background: "rgba(255,198,0,0.25)" }} />
+                  <span
+                    style={{
+                      fontFamily: "var(--font-bebas), Impact, sans-serif",
+                      fontSize: "1.5rem",
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase",
+                    }}
+                  >
                     Danke! Du bist dabei.
                   </span>
-                  <div className="h-px flex-1" style={{ background: "rgba(255,198,0,0.3)" }} />
+                  <div style={{ flex: 1, height: 1, background: "rgba(255,198,0,0.25)" }} />
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="mx-auto flex max-w-md">
-                  <div className="relative flex-1">
+                <form
+                  onSubmit={handleSubmit}
+                  style={{ display: "flex", maxWidth: 440, margin: "0 auto" }}
+                >
+                  <div style={{ flex: 1, position: "relative" }}>
                     <input
                       type="email"
                       value={email}
@@ -290,46 +425,68 @@ export default function Footer() {
                       onBlur={() => setFocused(false)}
                       placeholder="deine@email.com"
                       required
-                      className="w-full px-5 py-4 text-sm text-white placeholder-[#434343] transition-all duration-300 outline-none"
                       style={{
-                        background: "rgba(26,26,26,0.9)",
-                        border: "1px solid rgba(255,255,255,0.08)",
+                        width: "100%",
+                        padding: "0.875rem 1.25rem",
+                        fontSize: "0.8125rem",
+                        color: "#fff",
+                        background: "rgba(20,20,20,0.95)",
+                        border: `1px solid ${focused ? "rgba(227,30,36,0.45)" : "rgba(255,255,255,0.08)"}`,
                         borderRight: "none",
-                        borderColor: focused ? "rgba(227,30,36,0.5)" : "rgba(255,255,255,0.08)",
+                        outline: "none",
+                        transition: "border-color 0.3s",
+                        boxSizing: "border-box",
                       }}
                     />
                     {focused && (
                       <div
-                        className="absolute bottom-0 left-0 h-[2px] w-full animate-pulse"
-                        style={{ background: "#E31E24" }}
+                        style={{
+                          position: "absolute",
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          height: 2,
+                          background: "#E31E24",
+                          animation: "pulse 2s infinite",
+                        }}
                       />
                     )}
                   </div>
                   <button
                     type="submit"
-                    className="group relative flex items-center gap-2 overflow-hidden px-7 py-4 text-xs font-bold tracking-[0.15em] text-white uppercase transition-all duration-300"
-                    style={{ background: "#E31E24", border: "1px solid #E31E24" }}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.4rem",
+                      padding: "0.875rem 1.5rem",
+                      fontSize: "0.7rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.15em",
+                      textTransform: "uppercase",
+                      color: "#fff",
+                      background: "#E31E24",
+                      border: "1px solid #E31E24",
+                      cursor: "pointer",
+                      transition: "background 0.25s, color 0.25s",
+                      flexShrink: 0,
+                    }}
                     onMouseEnter={(e) => {
-                      const b = e.currentTarget as HTMLButtonElement;
+                      const b = e.currentTarget;
                       b.style.background = "transparent";
                       b.style.color = "#E31E24";
                     }}
                     onMouseLeave={(e) => {
-                      const b = e.currentTarget as HTMLButtonElement;
+                      const b = e.currentTarget;
                       b.style.background = "#E31E24";
                       b.style.color = "#fff";
                     }}
                   >
-                    Anmelden
-                    <ArrowRight
-                      size={13}
-                      className="transition-transform duration-300 group-hover:translate-x-1"
-                    />
+                    Anmelden <ArrowRight size={12} />
                   </button>
                 </form>
               )}
 
-              <p className="mt-5 text-[11px]" style={{ color: "#434343" }}>
+              <p style={{ marginTop: "1.25rem", fontSize: "0.7rem", color: "#383838" }}>
                 Kein Spam. Jederzeit abmeldbar. Datenschutz garantiert.
               </p>
             </div>
@@ -338,39 +495,58 @@ export default function Footer() {
       </div>
 
       {/* ── MAIN LINKS ── */}
-      <div className="container mx-auto px-6 py-16">
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "4rem 1.5rem" }}>
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1fr",
-            gap: "3rem",
+            gridTemplateColumns: isDesktop ? "2fr 1fr 1fr" : "1fr",
+            gap: isDesktop ? "4rem" : "2.5rem",
+            alignItems: "start",
           }}
-          className="md:footer-grid"
         >
           {/* Brand */}
           <div>
-            <div className="mb-5">
-              <h2 className="font-bebas text-5xl leading-none">
+            <div style={{ marginBottom: "1.5rem" }}>
+              <h2
+                style={{
+                  fontFamily: "var(--font-bebas), Impact, sans-serif",
+                  fontSize: "3rem",
+                  lineHeight: 1,
+                  margin: 0,
+                }}
+              >
                 <GlitchText text="STREETSHOP" className="text-street-red" />
-                <span style={{ color: "#434343" }}>.AT</span>
+                <span style={{ color: "#383838" }}>.AT</span>
               </h2>
               <div
-                className="mt-3 h-[1px] w-20"
-                style={{ background: "linear-gradient(90deg, #E31E24, transparent)" }}
+                style={{
+                  marginTop: "0.625rem",
+                  height: 1,
+                  width: 72,
+                  background: "linear-gradient(90deg, #E31E24, transparent)",
+                }}
               />
             </div>
 
-            <p className="mb-8 max-w-[280px] text-sm leading-loose" style={{ color: "#515151" }}>
+            <p
+              style={{
+                fontSize: "0.8125rem",
+                lineHeight: 1.8,
+                color: "#4a4a4a",
+                maxWidth: 280,
+                marginBottom: "2rem",
+              }}
+            >
               Official Streetwear Shop von{" "}
-              <span className="font-semibold text-white">King Orgasmus</span>. Authentische Street
-              Culture aus Österreich — für die Straße, von der Straße.
+              <span style={{ color: "#e0e0e0", fontWeight: 500 }}>King Orgasmus</span>. Authentische
+              Street Culture aus Österreich — für die Straße, von der Straße.
             </p>
 
-            <div className="flex gap-2">
+            <div style={{ display: "flex", gap: "0.5rem" }}>
               <SocialIcon href="https://instagram.com" label="Instagram">
                 <svg
-                  width="15"
-                  height="15"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -385,8 +561,8 @@ export default function Footer() {
               </SocialIcon>
               <SocialIcon href="https://facebook.com" label="Facebook">
                 <svg
-                  width="15"
-                  height="15"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -399,8 +575,8 @@ export default function Footer() {
               </SocialIcon>
               <SocialIcon href="https://youtube.com" label="YouTube">
                 <svg
-                  width="15"
-                  height="15"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -414,8 +590,8 @@ export default function Footer() {
               </SocialIcon>
               <SocialIcon href="mailto:info@streetshop.at" label="E-Mail">
                 <svg
-                  width="15"
-                  height="15"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -430,88 +606,147 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Shop */}
+          {/* Shop links */}
           <div>
             <h3
-              className="font-bebas mb-6 text-sm tracking-[0.3em] uppercase"
-              style={{ color: "#515151" }}
+              style={{
+                fontFamily: "var(--font-bebas), Impact, sans-serif",
+                fontSize: "0.7rem",
+                letterSpacing: "0.3em",
+                textTransform: "uppercase",
+                color: "#3a3a3a",
+                marginBottom: "1.5rem",
+                paddingBottom: "0.75rem",
+                borderBottom: "1px solid rgba(255,255,255,0.05)",
+              }}
             >
               Shop
             </h3>
-            <ul className="space-y-4">
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
               {footerLinks.shop.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.href}
-                    className="group flex items-center gap-3 text-sm transition-all duration-300 hover:text-white"
-                    style={{ color: "#515151" }}
-                  >
-                    <span
-                      className="block h-px w-0 transition-all duration-300 group-hover:w-5"
-                      style={{ background: "#E31E24" }}
-                    />
-                    {link.name}
-                  </Link>
-                </li>
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className="group"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.625rem",
+                    fontSize: "0.8125rem",
+                    color: "#4a4a4a",
+                    textDecoration: "none",
+                    transition: "color 0.25s",
+                  }}
+                  onMouseEnter={(e) =>
+                    ((e.currentTarget as HTMLAnchorElement).style.color = "#e0e0e0")
+                  }
+                  onMouseLeave={(e) =>
+                    ((e.currentTarget as HTMLAnchorElement).style.color = "#4a4a4a")
+                  }
+                >
+                  <span
+                    className="block h-px w-0 transition-all duration-300 group-hover:w-4"
+                    style={{ background: "#E31E24", flexShrink: 0, height: 1 }}
+                  />
+                  {link.name}
+                </Link>
               ))}
-            </ul>
+            </div>
           </div>
 
-          {/* Navigation */}
+          {/* Navigation links */}
           <div>
             <h3
-              className="font-bebas mb-6 text-sm tracking-[0.3em] uppercase"
-              style={{ color: "#515151" }}
+              style={{
+                fontFamily: "var(--font-bebas), Impact, sans-serif",
+                fontSize: "0.7rem",
+                letterSpacing: "0.3em",
+                textTransform: "uppercase",
+                color: "#3a3a3a",
+                marginBottom: "1.5rem",
+                paddingBottom: "0.75rem",
+                borderBottom: "1px solid rgba(255,255,255,0.05)",
+              }}
             >
               Navigation
             </h3>
-            <ul className="space-y-4">
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
               {footerLinks.navigation.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.href}
-                    className="group flex items-center gap-3 text-sm transition-all duration-300 hover:text-white"
-                    style={{ color: "#515151" }}
-                  >
-                    <span
-                      className="block h-px w-0 transition-all duration-300 group-hover:w-5"
-                      style={{ background: "#E31E24" }}
-                    />
-                    {link.name}
-                  </Link>
-                </li>
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className="group"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.625rem",
+                    fontSize: "0.8125rem",
+                    color: "#4a4a4a",
+                    textDecoration: "none",
+                    transition: "color 0.25s",
+                  }}
+                  onMouseEnter={(e) =>
+                    ((e.currentTarget as HTMLAnchorElement).style.color = "#e0e0e0")
+                  }
+                  onMouseLeave={(e) =>
+                    ((e.currentTarget as HTMLAnchorElement).style.color = "#4a4a4a")
+                  }
+                >
+                  <span
+                    className="block h-px w-0 transition-all duration-300 group-hover:w-4"
+                    style={{ background: "#E31E24", flexShrink: 0, height: 1 }}
+                  />
+                  {link.name}
+                </Link>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
       </div>
 
       {/* ── COPYRIGHT ── */}
-      <div className="relative" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
-        {/* Gradient accent */}
+      <div style={{ position: "relative", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
         <div
           aria-hidden
-          className="absolute top-0 left-0 h-px w-full"
           style={{
-            background: "linear-gradient(90deg, transparent 0%, #E31E24 50%, transparent 100%)",
-            opacity: 0.3,
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 1,
+            background:
+              "linear-gradient(90deg, transparent 0%, rgba(227,30,36,0.35) 50%, transparent 100%)",
           }}
         />
-        <div className="container mx-auto px-6 py-5">
-          <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
-            <p className="text-xs" style={{ color: "#383838" }}>
-              © {new Date().getFullYear()} <span style={{ color: "#515151" }}>Streetshop.at</span>.
+        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "1.25rem 1.5rem" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: isDesktop ? "row" : "column",
+              alignItems: isDesktop ? "center" : "flex-start",
+              justifyContent: "space-between",
+              gap: "0.5rem",
+            }}
+          >
+            <p style={{ fontSize: "0.7rem", color: "#2e2e2e", margin: 0 }}>
+              © {new Date().getFullYear()} <span style={{ color: "#404040" }}>Streetshop.at</span>.{" "}
               Alle Rechte vorbehalten.
             </p>
-            <div className="flex items-center gap-2 text-xs">
-              <span style={{ color: "#383838" }}>Powered by</span>
-              <span className="font-bold tracking-widest" style={{ color: "#515151" }}>
+            <div
+              style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.7rem" }}
+            >
+              <span style={{ color: "#2e2e2e" }}>Powered by</span>
+              <span style={{ color: "#404040", fontWeight: 700, letterSpacing: "0.1em" }}>
                 NEXT.JS
               </span>
-              <span style={{ color: "#383838" }}>·</span>
+              <span style={{ color: "#2e2e2e" }}>·</span>
               <span
-                className="font-bold tracking-widest"
-                style={{ color: "#E31E24", textShadow: "0 0 12px rgba(227,30,36,0.4)" }}
+                style={{
+                  color: "#E31E24",
+                  fontWeight: 700,
+                  letterSpacing: "0.1em",
+                  textShadow: "0 0 10px rgba(227,30,36,0.35)",
+                }}
               >
                 BUILT DIFFERENT
               </span>
@@ -519,17 +754,6 @@ export default function Footer() {
           </div>
         </div>
       </div>
-
-      <style>{`
-        @media (min-width: 768px) {
-          .md\\:footer-grid {
-            grid-template-columns: 2fr 1fr 1fr !important;
-          }
-          .max-md\\:grid-cols-2 {
-            grid-template-columns: repeat(2, 1fr) !important;
-          }
-        }
-      `}</style>
     </footer>
   );
 }

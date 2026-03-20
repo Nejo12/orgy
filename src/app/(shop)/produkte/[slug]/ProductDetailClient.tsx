@@ -1,7 +1,8 @@
 "use client";
+import { useReducedMotionSafe as useReducedMotion } from "@/lib/hooks";
 
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { VariantSelector, QuantitySelector } from "@/components/product";
 import { AddToCartButton } from "@/components/cart";
 import { Button } from "@/components/ui";

@@ -1,8 +1,9 @@
 "use client";
+import { useReducedMotionSafe as useReducedMotion } from "@/lib/hooks";
 
 import { useEffect, useRef, useState } from "react";
 import { Check, ShoppingCart } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button, type ButtonProps } from "@/components/ui";
 import { useCartStore } from "@/store/cartStore";
 import type { Product, ProductVariant } from "@/types";

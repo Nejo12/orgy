@@ -25,6 +25,10 @@ describe("HomeDemoFooter", () => {
       "href",
       "#youtube-artist"
     );
-    expect(screen.getByText(/Demo artist platform presentation/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Music, merch, releases, and presence built into one premium artist platform./i
+      )
+    ).toBeInTheDocument();
   });
 });

@@ -18,7 +18,7 @@ import { homepageFooter } from "@/data/homepageFooter";
 
 export default function HomePage() {
   return (
-    <div className="home-stage bg-street-black relative min-h-screen overflow-hidden">
+    <div className="home-stage bg-street-black relative min-h-screen" style={{ overflowX: "clip" }}>
       <div className="home-stage-grid" aria-hidden />
       <div className="home-stage-glow" aria-hidden />
       <div
@@ -33,7 +33,11 @@ export default function HomePage() {
 
       <div className={`${homePageContentClasses} relative z-[1]`}>
         <HomeHeroSection hero={homepageContent.hero} />
-        <HomeSectionNav />
+      </div>
+
+      <HomeSectionNav />
+
+      <div className={`${homePageContentClasses} relative z-[1]`}>
         <FeaturedMerchSection merch={featuredMerch} />
         <UpcomingShowsSection content={homepageContent.upcomingShowsSection} />
         <FeaturedReleaseSection release={homepageContent.featuredRelease} />

@@ -1,6 +1,8 @@
 "use client";
+import { useReducedMotionSafe as useReducedMotion } from "@/lib/hooks";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 
 export const HOME_SECTION_NAV_ITEMS = [
   { id: "home-hero", label: "Home" },
@@ -12,70 +14,168 @@ export const HOME_SECTION_NAV_ITEMS = [
   { id: "demo-story", label: "Story" },
 ] as const;
 
+const E = [0.22, 1, 0.36, 1] as const;
+
 export default function HomeSectionNav() {
   const [activeSection, setActiveSection] = useState<string>(HOME_SECTION_NAV_ITEMS[0].id);
+  const [mounted, setMounted] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [indicatorStyle, setIndicatorStyle] = useState<{ left: number; width: number } | null>(
+    null
+  );
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const el = itemRefs.current[activeSection];
+    if (!el) return;
+    const parent = el.closest("nav");
+    if (!parent) return;
+    const parentRect = parent.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    setIndicatorStyle({ left: rect.left - parentRect.left, width: rect.width });
+  }, [activeSection, mounted]);
 
   useEffect(() => {
     const sections = HOME_SECTION_NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-      (section): section is HTMLElement => section !== null
+      (s): s is HTMLElement => s !== null
     );
 
-    if (!sections.length || typeof IntersectionObserver === "undefined") {
-      return;
-    }
+    if (!sections.length || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const activeEntries = entries.filter((entry) => entry.isIntersecting);
-
-        if (!activeEntries.length) {
-          return;
-        }
-
-        const nextActive = activeEntries.sort(
-          (left, right) => right.intersectionRatio - left.intersectionRatio
-        )[0];
-
-        setActiveSection(nextActive.target.id);
+        const active = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (active) setActiveSection(active.target.id);
       },
-      {
-        rootMargin: "-35% 0px -45% 0px",
-        threshold: [0.15, 0.35, 0.6],
-      }
+      { rootMargin: "-35% 0px -45% 0px", threshold: [0.15, 0.35, 0.6] }
     );
 
-    sections.forEach((section) => observer.observe(section));
-
+    sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div className="sticky top-[112px] z-30 -mt-4 px-4">
-      <div className="container mx-auto">
-        <nav
+    <div
+      style={{
+        position: "sticky",
+        top: "6.75rem",
+        zIndex: 30,
+        padding: "0 1rem",
+      }}
+    >
+      <div style={{ maxWidth: "88rem", margin: "0 auto" }}>
+        <motion.nav
           aria-label="Homepage sections"
-          className="mx-auto flex w-full max-w-5xl items-center gap-2 overflow-x-auto rounded-full border border-white/10 bg-[linear-gradient(180deg,rgba(19,19,19,0.86),rgba(8,8,8,0.95))] px-2.5 py-2.5 shadow-[0_28px_76px_rgba(0,0,0,0.34)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [scrollbar-width:none] hover:border-white/12 hover:shadow-[0_34px_88px_rgba(0,0,0,0.4)] md:px-3 md:py-3 [&::-webkit-scrollbar]:hidden"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: E, delay: 0.08 }}
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            gap: 0,
+            margin: "0 auto",
+            maxWidth: "fit-content",
+            padding: "0.25rem",
+            background: "linear-gradient(180deg, rgba(14,14,14,0.96), rgba(4,4,4,0.99))",
+            border: "1px solid rgba(255,255,255,0.07)",
+            backdropFilter: "blur(28px)",
+            WebkitBackdropFilter: "blur(28px)",
+            boxShadow:
+              "0 1px 0 rgba(255,255,255,0.05) inset, 0 20px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.5)",
+            overflowX: "auto",
+            scrollbarWidth: "none",
+          }}
         >
-          {HOME_SECTION_NAV_ITEMS.map((item) => {
-            const active = item.id === activeSection;
+          {/* Sliding red pill indicator */}
+          {mounted && indicatorStyle && !prefersReducedMotion && (
+            <motion.div
+              aria-hidden
+              animate={{ left: indicatorStyle.left, width: indicatorStyle.width }}
+              transition={{ duration: 0.35, ease: E }}
+              style={{
+                position: "absolute",
+                top: "0.25rem",
+                bottom: "0.25rem",
+                background: "linear-gradient(180deg, #F02933, #C0141B)",
+                boxShadow:
+                  "0 6px 20px rgba(227,30,36,0.38), 0 0 0 1px rgba(255,255,255,0.08) inset",
+                zIndex: 0,
+              }}
+            />
+          )}
 
+          {HOME_SECTION_NAV_ITEMS.map((item, idx) => {
+            const active = item.id === activeSection;
             return (
-              <a
+              <motion.a
                 key={item.id}
+                ref={(el) => {
+                  itemRefs.current[item.id] = el;
+                }}
                 href={`#${item.id}`}
                 onClick={() => setActiveSection(item.id)}
                 aria-current={active ? "true" : undefined}
-                className={`focus-visible:ring-street-red/50 inline-flex shrink-0 items-center justify-center rounded-full px-3.5 py-2.5 text-[10px] font-semibold tracking-[0.28em] uppercase transition-[background-color,color,transform,border-color,box-shadow,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:saturate-[1.05] focus-visible:ring-2 focus-visible:outline-none md:px-4 md:text-[11px] ${
-                  active
-                    ? "border-street-red text-street-white border bg-[linear-gradient(180deg,rgba(239,43,49,1),rgba(198,22,29,1))] shadow-[0_12px_28px_rgba(227,30,36,0.22)] hover:shadow-[0_18px_40px_rgba(227,30,36,0.28)]"
-                    : "text-concrete-400 hover:text-street-white border border-white/8 bg-white/[0.03] hover:border-white/14 hover:bg-white/[0.07] hover:shadow-[0_16px_36px_rgba(255,255,255,0.08)]"
-                }`}
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4, ease: E, delay: 0.1 + idx * 0.035 }}
+                style={{
+                  position: "relative",
+                  zIndex: 1,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  padding: "0.5rem 1rem",
+                  fontSize: "0.58rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.3em",
+                  textTransform: "uppercase",
+                  textDecoration: "none",
+                  whiteSpace: "nowrap",
+                  color: active ? "#fff" : "rgba(255,255,255,0.35)",
+                  transition: "color 0.25s",
+                  outline: "none",
+                  background: "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  userSelect: "none",
+                }}
+                onMouseEnter={(e) => {
+                  if (!active)
+                    (e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.72)";
+                }}
+                onMouseLeave={(e) => {
+                  if (!active)
+                    (e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.35)";
+                }}
               >
                 {item.label}
-              </a>
+              </motion.a>
             );
           })}
-        </nav>
+
+          {/* Bottom accent gradient */}
+          <div
+            aria-hidden
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: "6%",
+              right: "6%",
+              height: 1,
+              background:
+                "linear-gradient(90deg, transparent, rgba(227,30,36,0.4), rgba(255,198,0,0.18), transparent)",
+              pointerEvents: "none",
+            }}
+          />
+        </motion.nav>
       </div>
     </div>
   );

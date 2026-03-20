@@ -1,8 +1,9 @@
 "use client";
+import { useReducedMotionSafe as useReducedMotion } from "@/lib/hooks";
 
 import { useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import { ProductImage } from "@/types";
 import { smoothEasing } from "@/lib/animations";

@@ -44,8 +44,16 @@
     opacity: 0.22;
   }
 
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
   html {
     scroll-behavior: smooth;
+    /* Prevent layout shift when scrollbar appears/disappears */
+    scrollbar-gutter: stable;
   }
 
   ::selection {

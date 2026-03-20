@@ -1,8 +1,9 @@
 "use client";
+import { useReducedMotionSafe as useReducedMotion } from "@/lib/hooks";
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Heart, ImageOff } from "lucide-react";
 import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";

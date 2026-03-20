@@ -1,28 +1,48 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import { useReducedMotionSafe } from "@/lib/hooks";
 
 interface RevealInViewProps {
   children: ReactNode;
   className?: string;
   delay?: number;
+  direction?: "up" | "down" | "left" | "right";
+  amount?: number;
 }
 
-export default function RevealInView({ children, className, delay = 0 }: RevealInViewProps) {
-  const prefersReducedMotion = useReducedMotion();
+const directionOffset: Record<
+  NonNullable<RevealInViewProps["direction"]>,
+  { x?: number; y?: number }
+> = {
+  up: { y: 28 },
+  down: { y: -28 },
+  left: { x: 28 },
+  right: { x: -28 },
+};
 
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
+export default function RevealInView({
+  children,
+  className,
+  delay = 0,
+  direction = "up",
+  amount = 0.18,
+}: RevealInViewProps) {
+  const reduced = useReducedMotionSafe();
+  const offset = directionOffset[direction];
 
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28, scale: 0.985, filter: "blur(10px)" }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.18, margin: "0px 0px -12% 0px" }}
-      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={reduced ? false : { opacity: 0, scale: 0.985, filter: "blur(10px)", ...offset }}
+      whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)", x: 0, y: 0 }}
+      viewport={{ once: true, amount, margin: "0px 0px -10% 0px" }}
+      transition={{
+        duration: reduced ? 0 : 0.75,
+        delay: reduced ? 0 : delay,
+        ease: [0.22, 1, 0.36, 1],
+      }}
     >
       {children}
     </motion.div>
